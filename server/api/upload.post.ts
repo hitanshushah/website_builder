@@ -1,4 +1,5 @@
 import { uploadFile, getPublicUrl, minioConfig } from '../minio/client'
+import { getLimits, resolveFolder } from '../utils/uploadRules'
 
 export default defineEventHandler(async (event) => {
   try {
@@ -29,30 +30,25 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    // Validate file type (images and PDFs)
-    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'application/pdf']
-    if (!allowedTypes.includes(file.type || '')) {
+    const limits = getLimits(fileType)
+
+    if (!limits.allowedTypes.includes(file.type || '')) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Only image and PDF files are allowed'
+        statusMessage: 'File type not allowed for this upload context'
       })
     }
 
-    // Validate file size (max 5MB for images, 10MB for PDFs)
-    const isPDF = file.type === 'application/pdf'
-    const maxSize = isPDF ? 10 * 1024 * 1024 : 5 * 1024 * 1024 // 10MB for PDFs, 5MB for images
-    if (file.data.length > maxSize) {
+    if (file.data.length > limits.maxSize) {
       throw createError({
         statusCode: 400,
-        statusMessage: `File size must be less than ${isPDF ? '10MB' : '5MB'}`
+        statusMessage: `File size must be less than ${Math.round(limits.maxSize / 1024 / 1024)}MB`
       })
     }
 
     // Generate unique filename
     const timestamp = Date.now()
-    const fileExtension = file.filename.split('.').pop()
-    // Determine folder based on file type context
-    const folder = (fileType === 'certificate' || fileType === 'publication') ? 'documents' : 'images'
+    const folder = resolveFolder(fileType, file.type || '', file.filename)
     const objectName = `${username}/${folder}/${timestamp}_${file.filename}`
 
     // Upload to MinIO
