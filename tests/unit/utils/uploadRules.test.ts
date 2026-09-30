@@ -10,7 +10,7 @@ describe('resolveFolder', () => {
     expect(resolveFolder('project-asset', 'video/quicktime', 'x.mov')).toBe('videos')
   })
   it('routes profile photo and documents', () => {
-    expect(resolveFolder('profile-photo', 'image/png', 'x.png')).toBe('profile')
+    expect(resolveFolder('profile-photo', 'image/png', 'x.png')).toBe('images')
     expect(resolveFolder('profile-document', 'application/pdf', 'x.pdf')).toBe('documents')
     expect(resolveFolder('certificate', 'application/pdf', 'x.pdf')).toBe('documents')
   })
@@ -45,6 +45,15 @@ describe('getLimits', () => {
     expect(doc.allowedTypes.every((t) => typeof t === 'string')).toBe(true)
     expect(doc.allowedTypes).toContain('image/svg+xml')
     expect(doc.allowedTypes).toContain('video/mp4')
+  })
+  it('accepts image/svg+xml for project-asset (svg is image/*)', () => {
+    const project = getLimits('project-asset')
+    expect(project.allowedTypes).toContain('image/svg+xml')
+  })
+  it('rejects text/plain for project-asset but keeps it for profile-document', () => {
+    expect(getLimits('project-asset').allowedTypes).not.toContain('text/plain')
+    expect(getLimits('profile-document').allowedTypes).toContain('text/plain')
+    expect(getLimits('profile-document').allowedTypes).toContain('image/svg+xml')
   })
   it('falls back to image+pdf limits for unknown contexts', () => {
     const fallback = getLimits('certificate')
