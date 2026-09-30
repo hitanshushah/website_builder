@@ -98,7 +98,6 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
                     'description', pr.description,
                     'start_date', pr.start_date,
                     'end_date', pr.end_date,
-                    'is_public', pr.is_public,
                     'hide_on_website', pr.hide_on_website,
                     'sorting_order', pr.sorting_order,
                     'created_at', pr.created_at,
@@ -178,7 +177,6 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
             LEFT JOIN categories c ON pr.category_id = c.id
             LEFT JOIN status s ON pr.status_id = s.id
             WHERE pr.user_id = $1
-              AND pr.is_public = TRUE
               AND pr.hide_on_website = FALSE
               AND pr.deleted_at IS NULL
         ),
@@ -432,7 +430,6 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
                     'description', pr.description,
                     'start_date', pr.start_date,
                     'end_date', pr.end_date,
-                    'is_public', pr.is_public,
                     'hide_on_website', pr.hide_on_website,
                     'sorting_order', pr.sorting_order,
                     'created_at', pr.created_at,
@@ -512,7 +509,6 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
             LEFT JOIN categories c ON pr.category_id = c.id
             LEFT JOIN status s ON pr.status_id = s.id
             WHERE pr.user_id = $1
-              AND pr.is_public = TRUE
               AND pr.hide_on_website = FALSE
               AND pr.deleted_at IS NULL
         ),

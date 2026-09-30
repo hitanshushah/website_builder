@@ -61,6 +61,26 @@ describe('getProjectsBoardData projections', () => {
     expect(sql).toContain('p.street')
   })
 
+  it('does not filter projects on is_public in either query', async () => {
+    mockQuery.mockResolvedValueOnce(EMPTY_RESULT)
+    await getProjectsBoardData(7)
+    expect(sqlOf()).not.toMatch(/is_public\s*=\s*TRUE/)
+
+    mockQuery.mockResolvedValueOnce(EMPTY_RESULT)
+    await getPublicWebsiteData(7)
+    expect(sqlOf(1)).not.toMatch(/is_public\s*=\s*TRUE/)
+  })
+
+  it('orders projects by sorting_order then created_at in both queries', async () => {
+    mockQuery.mockResolvedValueOnce(EMPTY_RESULT)
+    await getProjectsBoardData(7)
+    expect(sqlOf()).toContain('ORDER BY pr.sorting_order ASC, pr.created_at DESC')
+
+    mockQuery.mockResolvedValueOnce(EMPTY_RESULT)
+    await getPublicWebsiteData(7)
+    expect(sqlOf(1)).toContain('ORDER BY pr.sorting_order ASC, pr.created_at DESC')
+  })
+
   it('throws when no row comes back', async () => {
     mockQuery.mockResolvedValueOnce([])
     await expect(getProjectsBoardData(7)).rejects.toThrow('No data found for user')

@@ -591,7 +591,6 @@ const fourth = computed(() => props.fourth || '#10b981')
               <span v-if="userProfile?.email"><i class="fas fa-envelope"></i> <a :href="`mailto:${userProfile.email}`" target="_blank" class="hover:underline">{{ userProfile.email }}</a></span>
               <span v-if="userProfile?.phone_number"><i class="fas fa-phone"></i> <a :href="`tel:${userProfile.phone_number}`" target="_blank" class="hover:underline">{{ userProfile.phone_number }}</a></span>
               <span v-if="userProfile?.website_url"><i class="fas fa-globe"></i> <a :href="userProfile.website_url.startsWith('http') ? userProfile.website_url : `https://${userProfile.website_url}`" target="_blank" class="hover:underline">{{ userProfile.website_url.replace(/^https?:\/\//, '') }}</a></span>
-              <span v-if="userProfile?.projects_board_url"><i class="fas fa-globe"></i> <a :href="userProfile.projects_board_url.startsWith('http') ? userProfile.projects_board_url : `https://${userProfile.projects_board_url}`" target="_blank" class="hover:underline">{{ userProfile.projects_board_url.replace(/^https?:\/\//, '') }}</a></span>
             </div>
           </div>
           <div class="flex-shrink-0 order-1 md:order-2">
@@ -660,11 +659,6 @@ const fourth = computed(() => props.fourth || '#10b981')
       <div class="h-full flex items-center justify-center px-8" :style="{ background: `linear-gradient(135deg, ${fourth} 0%, ${secondary}80 100%)` }">
         <div class="section-content max-w-6xl w-full py-12 overflow-y-auto">
           <h2 v-if="projects?.length > 0" class="text-5xl font-bold mb-12 text-center" :style="{ color: background }">Projects</h2>
-          <div v-if="data?.userProfile.projects_board_url" class="flex justify-center items-center mb-12">
-            <a :href="`https://${data.userProfile.projects_board_url}`" target="_blank" class="text-lg shadow-lg hover:underline break-all px-4 py-2 rounded-lg transition-all duration-300" :style="{ color: background, backgroundColor: secondary }">
-              View all projects
-            </a>
-          </div>
           <div class="grid md:grid-cols-2 gap-8">
             <div 
               v-if="projects?.length > 0"
@@ -677,8 +671,8 @@ const fourth = computed(() => props.fourth || '#10b981')
               <div class="p-6">
                 <div class="flex items-center gap-4 mb-4">
                   <!-- Small Circular Project Image -->
-                  <div 
-                    v-if="getProjectImages(project.assets).length"
+                  <div
+                    v-if="project.settings.showAssets && getProjectImages(project.assets).length"
                     class="relative w-16 h-16 rounded-full overflow-hidden cursor-pointer group flex-shrink-0" :style="{ borderColor: `${background}33` }"
                     @click="openProjectModal(project)"
                   >
@@ -716,8 +710,8 @@ const fourth = computed(() => props.fourth || '#10b981')
                   <div class="flex-1 min-w-0">
                     <div class="flex justify-between items-start">
                       <h3 class="text-3xl font-bold" :style="{ color: background }">{{ project.name }}</h3>
-                      <span 
-                        v-if="project.category"
+                      <span
+                        v-if="project.settings.showCategory && project.category"
                         :style="{ backgroundColor: `${secondary}`, color: background }"
                         class="px-4 py-2 rounded-full"
                       >
@@ -728,7 +722,7 @@ const fourth = computed(() => props.fourth || '#10b981')
                 </div>
                 
                 <!-- See More Button -->
-                <div v-if="getProjectImages(project.assets).length" class="mb-4">
+                <div v-if="project.settings.showAssets && getProjectImages(project.assets).length" class="mb-4">
                   <a 
                     @click="openProjectModal(project)"
                     class=" text-sm transition underline cursor-pointer" :style="{ color: primary }"
@@ -736,8 +730,8 @@ const fourth = computed(() => props.fourth || '#10b981')
                     See More Images →
                 </a>
                 </div>
-                <p class="mb-4 whitespace-pre-wrap" :style="{ color: `${background}` }">{{ project.description }}</p>
-                <div v-if="project.technologies?.length" class="flex flex-wrap gap-2 mb-4">
+                <p v-if="project.settings.showDescription" class="mb-4 whitespace-pre-wrap" :style="{ color: `${background}` }">{{ project.description }}</p>
+                <div v-if="project.settings.showTechnologies && project.technologies?.length" class="flex flex-wrap gap-2 mb-4">
                   <span 
                     v-for="tech in project.technologies" 
                     :key="tech"
@@ -747,7 +741,7 @@ const fourth = computed(() => props.fourth || '#10b981')
                     {{ tech }}
                   </span>
                 </div>
-                <div v-if="project.links?.length" class="flex gap-4 mt-4">
+                <div v-if="project.settings.showLinks && project.links?.length" class="flex gap-4 mt-4">
                   <a 
                     v-for="link in project.links" 
                     :key="link.url"
@@ -1070,15 +1064,6 @@ const fourth = computed(() => props.fourth || '#10b981')
                   <div>
                     <p class="font-semibold" :style="{ color: background }">Website</p>
                     <a :href="userProfile.website_url.startsWith('http') ? userProfile.website_url : `https://${userProfile.website_url}`" target="_blank" class="hover:underline" :style="{ color: `${background}CC` }">{{ userProfile.website_url.replace(/^https?:\/\//, '') }}</a>
-                  </div>
-                </div>
-                <div v-if="userProfile?.projects_board_url" class="flex items-center gap-4">
-                  <div class="w-12 h-12 rounded-full flex items-center justify-center" :style="{ backgroundColor: `${background}20` }">
-                    <i class="fas fa-globe text-xl" :style="{ color: background }"></i>
-                  </div>
-                  <div>
-                    <p class="font-semibold" :style="{ color: background }">Projects Board</p>
-                    <a :href="userProfile.projects_board_url.startsWith('http') ? userProfile.projects_board_url : `https://${userProfile.projects_board_url}`" target="_blank" class="hover:underline" :style="{ color: `${background}CC` }">{{ userProfile.projects_board_url.replace(/^https?:\/\//, '') }}</a>
                   </div>
                 </div>
               </div>

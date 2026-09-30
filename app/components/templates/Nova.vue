@@ -237,16 +237,6 @@ onMounted(() => {
                 {{ data.userProfile.website_url.replace(/^https?:\/\//, '') }}
               </a>
             </div>
-            <div v-if="data.userProfile.projects_board_url" class="flex items-center justify-center gap-2">
-              <i class="fas fa-globe text-[var(--background-color)]"></i>
-              <a 
-                :href="data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`" 
-                target="_blank"
-                class="text-[var(--background-color)] hover:text-[var(--fourth-color)] transition-colors duration-200 break-all"
-              >
-                {{ data.userProfile.projects_board_url.replace(/^https?:\/\//, '') }}
-              </a>
-            </div>
             <!-- Location -->
             <div v-if="data.userProfile.city || data.userProfile.province || data.userProfile.country" class="flex items-center justify-center gap-2 mt-2">
               <i class="fas fa-location-dot text-[var(--background-color)]"></i>
@@ -402,7 +392,8 @@ onMounted(() => {
                 class="flex flex-col bg-[var(--background-color)] shadow-lg border border-[var(--fourth-color)] rounded-lg overflow-hidden"
               >
                 <!-- Project Image with Hover Overlay -->
-                <div 
+                <div
+                  v-if="project.settings.showAssets"
                   class="relative w-full h-[250px] overflow-hidden cursor-pointer group"
                   @click="getProjectImages(project.assets)?.length ? openProjectModal(project) : null"
                 >
@@ -430,11 +421,11 @@ onMounted(() => {
                 <!-- Project Details -->
                 <div class="p-4">
                   <h3 class="text-[var(--fourth-color)] text-lg font-semibold mb-1">{{ project.name }}</h3>
-                  <p v-if="project.category" class="text-xs font-semibold mb-2 uppercase text-[var(--fourth-color)] opacity-70">{{ project.category }}</p>
-                  <p class="text-[var(--fourth-color)] text-sm whitespace-pre-wrap leading-relaxed mb-3">{{ project.description }}</p>
-                  
+                  <p v-if="project.settings.showCategory && project.category" class="text-xs font-semibold mb-2 uppercase text-[var(--fourth-color)] opacity-70">{{ project.category }}</p>
+                  <p v-if="project.settings.showDescription" class="text-[var(--fourth-color)] text-sm whitespace-pre-wrap leading-relaxed mb-3">{{ project.description }}</p>
+
                   <!-- Technologies -->
-                  <div v-if="project.technologies?.length" class="flex flex-wrap gap-1.5 mb-3">
+                  <div v-if="project.settings.showTechnologies && project.technologies?.length" class="flex flex-wrap gap-1.5 mb-3">
                     <span 
                       v-for="tech in project.technologies.slice(0, 5)" 
                       :key="tech" 
@@ -445,7 +436,7 @@ onMounted(() => {
                   </div>
                   
                   <!-- Project Links -->
-                  <div v-if="project.links?.length" class="flex flex-wrap gap-2">
+                  <div v-if="project.settings.showLinks && project.links?.length" class="flex flex-wrap gap-2">
                     <a 
                       v-for="link in project.links" 
                       :key="link.url"
@@ -459,11 +450,6 @@ onMounted(() => {
                 </div>
               </div>
             </div>
-            <div v-if="data?.userProfile.projects_board_url" class="flex justify-center items-center mt-4">
-                <a :href="`https://${data.userProfile.projects_board_url}`" target="_blank" class="text-lg shadow-lg hover:underline break-all px-4 py-2 rounded-lg transition-all duration-300 border-2" :style="{ color: primary, backgroundColor: background, borderColor: primary }">
-                  View all projects
-                </a>
-              </div>
           </section>
 
           <!-- Skills -->

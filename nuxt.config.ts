@@ -8,19 +8,18 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@pinia/nuxt',
     '@nuxt/eslint',
-    'nuxt-nodemailer',
     '@unlok-co/nuxt-stripe'
   ],
-  nodemailer: {
-    from: '"John Doe" <john@doe.com>',
-    host: 'smtp.mailtrap.io',
-    port: 465,
-    secure: true,
-    auth: {
-      user: 'john@doe.com',
-      pass: '',
-    },
-  },
+  // nodemailer: {
+  //   from: '"John Doe" <john@doe.com>',
+  //   host: 'smtp.mailtrap.io',
+  //   port: 465,
+  //   secure: true,
+  //   auth: {
+  //     user: 'john@doe.com',
+  //     pass: '',
+  //   },
+  // },
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [
@@ -76,7 +75,6 @@ export default defineNuxtConfig({
       brandUrl: process.env.BRAND_URL,
       baseUrl: process.env.BASE_URL,
       allowedHosts: process.env.VITE_ALLOWED_HOSTS || '',
-      projectsboardDomain: process.env.PROJECTS_BOARD_DOMAIN,
       webbstyleDomain: process.env.WEBBSTYLE_DOMAIN
     }
   }
