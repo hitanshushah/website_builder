@@ -21,11 +21,10 @@ export async function toggleHideOnWebsite(projectId: number): Promise<Project> {
 
 // ---------- helpers ----------
 
+// Matches the Laravel board's convention exactly:
+// strtolower(str_replace(' ', '_', $name)) — lowercase, spaces become underscores.
 export function slugify(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
+  return name.toLowerCase().replace(/ /g, '_')
 }
 
 function determineLinkType(title: string): string {

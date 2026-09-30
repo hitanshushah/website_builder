@@ -59,11 +59,23 @@ beforeEach(() => {
 const sqls = () => mockQuery.mock.calls.map((c) => c[0] as string)
 
 describe('slugify', () => {
-  it('lowercases, replaces non-alphanumerics with dashes, collapses and trims', () => {
-    expect(slugify('Hello World 123')).toBe('hello-world-123')
-    expect(slugify('  Hello   World  ')).toBe('hello-world')
-    expect(slugify('a--b')).toBe('a-b')
-    expect(slugify('!!')).toBe('')
+  // Must byte-match the Laravel board's strtolower(str_replace(' ', '_', $name))
+  // so board-created category rows are reused instead of duplicated.
+  it('lowercases and replaces spaces with underscores', () => {
+    expect(slugify('My Project')).toBe('my_project')
+    expect(slugify('Web Dev')).toBe('web_dev')
+  })
+
+  it('lowercases uppercase input', () => {
+    expect(slugify('WEB DEV')).toBe('web_dev')
+    expect(slugify('My Project')).toBe(slugify('MY PROJECT'))
+  })
+
+  it('replaces only spaces — existing dashes and punctuation are preserved', () => {
+    expect(slugify('Front-End')).toBe('front-end')
+    expect(slugify('a  b')).toBe('a__b')
+    expect(slugify('C++ & Me')).toBe('c++_&_me')
+    expect(slugify('Single')).toBe('single')
   })
 })
 
@@ -151,7 +163,7 @@ describe('createProject', () => {
     // project insert: key slug + timestamp, is_public true, hide_on_website false, computed order
     const projectInsert = mockQuery.mock.calls[4]
     expect(projectInsert[0]).toContain('is_public')
-    expect(projectInsert[1][0]).toMatch(/^my-project-\d+$/)
+    expect(projectInsert[1][0]).toMatch(/^my_project-\d+$/)
     expect(projectInsert[1][5]).toBe(2) // statusId
     expect(projectInsert[1][6]).toBe(3) // categoryId
     expect(projectInsert[1][8]).toBe(1) // sorting_order
@@ -211,6 +223,46 @@ describe('createProject', () => {
     await createProject(baseInput({ tags: [], technologies: [], links: [] }))
 
     expect(mockQuery.mock.calls.length).toBe(10)
+    expect(sqls().some((q) => q.includes('INSERT INTO categories'))).toBe(false)
+  })
+
+  it('looks up and inserts multi-word category keys with underscores', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 2 }]) // status
+      .mockResolvedValueOnce([]) // category select (not found)
+      .mockResolvedValueOnce([{ id: 3 }]) // category insert
+      .mockResolvedValueOnce([{ n: 1 }]) // MAX(sorting_order)
+      .mockResolvedValueOnce([{ id: 99 }]) // project insert
+      .mockResolvedValueOnce([]) // settings insert
+      .mockResolvedValueOnce([]) // tag delete
+      .mockResolvedValueOnce([]) // technology delete
+      .mockResolvedValueOnce([]) // links delete
+      .mockResolvedValueOnce([]) // assets current select
+      .mockResolvedValueOnce([{ project: { id: 99 } }]) // getProjectRow
+
+    await createProject(baseInput({ categoryName: 'Web Dev', tags: [], technologies: [], links: [] }))
+
+    expect(mockQuery.mock.calls[1][1]).toEqual(['web_dev']) // category SELECT key
+    expect(mockQuery.mock.calls[2][1]).toEqual(['Web Dev', 'web_dev', 7]) // INSERT name/key/user_id
+  })
+
+  it('reuses an existing board-created underscore category instead of duplicating it', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 2 }]) // status
+      .mockResolvedValueOnce([{ id: 42 }]) // category select (existing underscore row)
+      .mockResolvedValueOnce([{ n: 1 }]) // MAX(sorting_order)
+      .mockResolvedValueOnce([{ id: 99 }]) // project insert
+      .mockResolvedValueOnce([]) // settings insert
+      .mockResolvedValueOnce([]) // tag delete
+      .mockResolvedValueOnce([]) // technology delete
+      .mockResolvedValueOnce([]) // links delete
+      .mockResolvedValueOnce([]) // assets current select
+      .mockResolvedValueOnce([{ project: { id: 99 } }]) // getProjectRow
+
+    await createProject(baseInput({ categoryName: 'Web Dev', tags: [], technologies: [], links: [] }))
+
+    expect(mockQuery.mock.calls[1][1]).toEqual(['web_dev'])
+    expect(mockQuery.mock.calls[3][1][6]).toBe(42) // project insert uses existing category id
     expect(sqls().some((q) => q.includes('INSERT INTO categories'))).toBe(false)
   })
 
