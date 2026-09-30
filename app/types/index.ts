@@ -123,6 +123,59 @@ export interface Status {
   key: string;
 }
 
+export interface ProjectLinkInput {
+  title: string
+  url: string
+}
+
+export interface ProjectAssetInput {
+  url: string
+  display_name: string
+  size: number
+  mime_type: string
+  type: string // asset type key: images | videos | documents | others
+}
+
+export interface PreviewSettingsInput {
+  showDescription: boolean
+  showCategory: boolean
+  showStatus: boolean
+  showDates: boolean
+  showTags: boolean
+  showTechnologies: boolean
+  showLinks: boolean
+  showAssets: boolean
+}
+
+export interface ProjectInput {
+  userId: number
+  name: string
+  description?: string
+  categoryName?: string
+  startDate?: string | null
+  endDate?: string | null
+  statusKey: string
+  tags: string[]
+  technologies: string[]
+  links: ProjectLinkInput[]
+  assets: ProjectAssetInput[]
+  settings: PreviewSettingsInput
+}
+
+export interface ProfileUpdateInput {
+  profileId: number
+  name?: string
+  designation?: string
+  bio?: string
+  street?: string
+  city?: string
+  province?: string
+  country?: string
+  photoUrl?: string
+  links: ProjectLinkInput[]
+  documents: ProjectAssetInput[]
+}
+
 export interface Certification {
   id: number;
   name: string;
