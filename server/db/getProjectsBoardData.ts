@@ -12,6 +12,7 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
             p.name,
             p.designation,
             p.bio,
+            p.street,
             p.city,
             p.province,
             p.country,
@@ -157,6 +158,17 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
                              LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
                         WHERE t.project_id = pr.id
                           AND t.type = 'technology'
+                          AND t.user_id = $1
+                    ),
+                    -- Project Tags (Tags only)
+                    'tags', (
+                        SELECT COALESCE(
+                            to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb
+                        )
+                        FROM tags t,
+                             LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
+                        WHERE t.project_id = pr.id
+                          AND t.type = 'tag'
                           AND t.user_id = $1
                     )
                 )
@@ -334,6 +346,7 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
             p.name,
             p.designation,
             p.bio,
+            p.street,
             p.city,
             p.province,
             p.country,
@@ -479,6 +492,17 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
                              LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
                         WHERE t.project_id = pr.id
                           AND t.type = 'technology'
+                          AND t.user_id = $1
+                    ),
+                    -- Project Tags (Tags only)
+                    'tags', (
+                        SELECT COALESCE(
+                            to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb
+                        )
+                        FROM tags t,
+                             LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
+                        WHERE t.project_id = pr.id
+                          AND t.type = 'tag'
                           AND t.user_id = $1
                     )
                 )

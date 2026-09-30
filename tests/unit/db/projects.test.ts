@@ -123,6 +123,19 @@ describe('getAllProjects', () => {
     expect(sql).toMatch(/pr\.created_at DESC/)
     expect(mockQuery.mock.calls[0][1]).toEqual([7])
   })
+
+  // The edit form PUTs back what the read path returns. Without a tags
+  // projection the UI can only send an empty array, which wipes stored rows.
+  it('selects tags alongside technologies so the dashboard can round-trip them', async () => {
+    mockQuery.mockResolvedValueOnce([])
+    await getAllProjects(7)
+
+    const sql = mockQuery.mock.calls[0][0] as string
+    expect(sql).toContain(`'technologies',`)
+    expect(sql).toContain(`'tags',`)
+    expect(sql).toContain(`t.type = 'technology'`)
+    expect(sql).toContain(`t.type = 'tag'`)
+  })
 })
 
 describe('createProject', () => {
@@ -391,6 +404,88 @@ describe('updateProject', () => {
     )
 
     expect(mockQuery.mock.calls.length).toBe(9)
+
+    // an explicit [] is the user clearing their tags — it must still delete
+    const tagDeletes = mockQuery.mock.calls.filter(
+      (c) => (c[0] as string).includes('DELETE FROM tags') && (c[1] as unknown[])[2] === 'tag'
+    )
+    expect(tagDeletes).toHaveLength(1)
+  })
+
+  it('passes tags through to syncTags as a single JSON row', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 5 }]) // 1. ownership
+      .mockResolvedValueOnce([{ id: 2 }]) // 2. status
+      .mockResolvedValueOnce([]) // 3. projects update
+      .mockResolvedValueOnce([]) // 4. settings update
+      .mockResolvedValueOnce([]) // 5. tag delete
+      .mockResolvedValueOnce([{ id: 21 }]) // 6. tag insert
+      .mockResolvedValueOnce([]) // 7. taggables insert
+      .mockResolvedValueOnce([]) // 8. technology delete
+      .mockResolvedValueOnce([]) // 9. links delete
+      .mockResolvedValueOnce([]) // 10. assets current select
+      .mockResolvedValueOnce([{ project: { id: 5 } }]) // 11. getProjectRow
+
+    await updateProject(5, baseInput({ categoryName: undefined, tags: ['api', 'web'], technologies: [], links: [] }))
+
+    const tagInsert = mockQuery.mock.calls.find((c) => (c[0] as string).includes('INSERT INTO tags'))
+    expect(tagInsert![1][0]).toBe('["api","web"]')
+    expect(tagInsert![1][1]).toBe('tag')
+
+    const taggable = mockQuery.mock.calls.find((c) => (c[0] as string).includes('INSERT INTO taggables'))
+    expect(taggable![1]).toEqual([21, 5, 'App\\Models\\Project'])
+  })
+
+  it('skips tag sync when the caller omits tags, so stored rows survive', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 5 }]) // 1. ownership
+      .mockResolvedValueOnce([{ id: 2 }]) // 2. status
+      .mockResolvedValueOnce([]) // 3. projects update
+      .mockResolvedValueOnce([]) // 4. settings update
+      .mockResolvedValueOnce([]) // 5. technology delete
+      .mockResolvedValueOnce([]) // 6. links delete
+      .mockResolvedValueOnce([]) // 7. assets current select
+      .mockResolvedValueOnce([{ project: { id: 5 } }]) // 8. getProjectRow
+
+    await updateProject(
+      5,
+      baseInput({ categoryName: undefined, tags: undefined as unknown as string[], technologies: [], links: [] })
+    )
+
+    expect(mockQuery.mock.calls.length).toBe(8)
+    const tagDeletes = mockQuery.mock.calls.filter(
+      (c) => (c[0] as string).includes('DELETE FROM tags') && (c[1] as unknown[])[2] === 'tag'
+    )
+    expect(tagDeletes).toHaveLength(0)
+    expect(mockQuery.mock.calls.some((c) => (c[0] as string).includes('INSERT INTO taggables'))).toBe(false)
+
+    // technologies are unaffected by the guard
+    const techDeletes = mockQuery.mock.calls.filter(
+      (c) => (c[0] as string).includes('DELETE FROM tags') && (c[1] as unknown[])[2] === 'technology'
+    )
+    expect(techDeletes).toHaveLength(1)
+  })
+
+  it('reads tags back on the returned project row', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 5 }]) // 1. ownership
+      .mockResolvedValueOnce([{ id: 2 }]) // 2. status
+      .mockResolvedValueOnce([]) // 3. projects update
+      .mockResolvedValueOnce([]) // 4. settings update
+      .mockResolvedValueOnce([]) // 5. tag delete
+      .mockResolvedValueOnce([]) // 6. technology delete
+      .mockResolvedValueOnce([]) // 7. links delete
+      .mockResolvedValueOnce([]) // 8. assets current select
+      .mockResolvedValueOnce([{ project: { id: 5, tags: ['api'], technologies: ['vue'] } }]) // 9. getProjectRow
+
+    const result = await updateProject(5, baseInput({ categoryName: undefined, tags: [], technologies: [], links: [] }))
+
+    expect(result).toEqual({ id: 5, tags: ['api'], technologies: ['vue'] })
+
+    const rowSql = mockQuery.mock.calls[mockQuery.mock.calls.length - 1][0] as string
+    expect(rowSql).toContain(`'tags',`)
+    expect(rowSql).toContain(`t.type = 'tag'`)
+    expect(rowSql).toContain(`t.type = 'technology'`)
   })
 
   it('throws when project is not owned by user', async () => {

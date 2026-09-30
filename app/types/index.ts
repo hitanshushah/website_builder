@@ -14,6 +14,7 @@ export interface Profile {
   id: number;
   user_id: number;
   name: string;
+  street?: string;
   phone_number?: string;
   secondary_email?: string;
   introduction?: string;
@@ -76,6 +77,7 @@ export interface Project {
   links: ProjectLink[];
   assets: ProjectAsset[];
   technologies: string[];
+  tags?: string[];
 }
 
 export interface UserProfile {
@@ -86,6 +88,7 @@ export interface UserProfile {
   name?: string;
   designation?: string;
   bio?: string;
+  street?: string;
   city?: string;
   province?: string;
   country?: string;

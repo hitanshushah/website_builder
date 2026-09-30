@@ -148,6 +148,7 @@ export async function getProfileRow(profileId: number): Promise<UserProfile> {
             p.name,
             p.designation,
             p.bio,
+            p.street,
             p.city,
             p.province,
             p.country,

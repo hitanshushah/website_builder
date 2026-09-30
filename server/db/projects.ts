@@ -141,7 +141,10 @@ async function getProjectRow(projectId: number, userId: number): Promise<Project
                    WHERE a.assetable_id = pr.id AND a.assetable_type = 'App\\Models\\Project' AND a.deleted_at IS NULL),
         'technologies', (SELECT COALESCE(to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb)
                          FROM tags t, LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
-                         WHERE t.project_id = pr.id AND t.type = 'technology' AND t.user_id = $1)
+                         WHERE t.project_id = pr.id AND t.type = 'technology' AND t.user_id = $1),
+        'tags', (SELECT COALESCE(to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb)
+                 FROM tags t, LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
+                 WHERE t.project_id = pr.id AND t.type = 'tag' AND t.user_id = $1)
     ) AS project
     FROM projects pr
     LEFT JOIN categories c ON pr.category_id = c.id
@@ -178,7 +181,10 @@ export async function getAllProjects(userId: number): Promise<Project[]> {
                    WHERE a.assetable_id = pr.id AND a.assetable_type = 'App\\Models\\Project' AND a.deleted_at IS NULL),
         'technologies', (SELECT COALESCE(to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb)
                          FROM tags t, LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
-                         WHERE t.project_id = pr.id AND t.type = 'technology' AND t.user_id = $1)
+                         WHERE t.project_id = pr.id AND t.type = 'technology' AND t.user_id = $1),
+        'tags', (SELECT COALESCE(to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb)
+                 FROM tags t, LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
+                 WHERE t.project_id = pr.id AND t.type = 'tag' AND t.user_id = $1)
     ) AS project
     FROM projects pr
     LEFT JOIN categories c ON pr.category_id = c.id
@@ -250,7 +256,12 @@ export async function updateProject(projectId: number, input: ProjectInput): Pro
     [s.showDescription, s.showCategory, s.showStatus, s.showDates, s.showTags, s.showTechnologies, s.showLinks, s.showAssets, projectId, input.userId]
   )
 
-  await syncTags(input.userId, projectId, 'tag', input.tags)
+  // syncTags deletes every stored row before reinserting, so a caller that
+  // omits tags entirely (undefined) would silently wipe them. Only sync when
+  // the caller actually supplied a value; an explicit [] still clears them.
+  if (input.tags !== undefined) {
+    await syncTags(input.userId, projectId, 'tag', input.tags)
+  }
   await syncTags(input.userId, projectId, 'technology', input.technologies)
   await syncLinks(projectId, input.links)
   await syncAssets(projectId, input.assets, input.assets.map((a) => a.url))

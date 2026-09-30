@@ -27,8 +27,19 @@
           <UIcon name="i-heroicons-home" class="w-4 h-4 mr-2" />
           Dashboard
         </UButton>
-        
-        <UButton 
+
+        <UButton
+          to="/projects"
+          :variant="currentRoute === '/projects' ? 'solid' : 'ghost'"
+          :color="currentRoute === '/projects' ? 'neutral' : 'gray'"
+          class="px-4 py-2 rounded-lg cursor-pointer"
+          :class="currentRoute === '/projects' ? 'text-white dark:text-black' : 'text-gray-700 dark:text-gray-300'"
+          icon="i-heroicons-squares-2x2"
+        >
+          Projects
+        </UButton>
+
+        <UButton
           :variant="currentRoute === '/settings' ? 'solid' : 'ghost'"
           :color="currentRoute === '/settings' ? 'neutral' : 'gray'"
           class="px-4 py-2 rounded-lg cursor-pointer"
@@ -141,6 +152,7 @@ const dropdownItems = computed(() => {
     const items = [
       [
         { label: 'Dashboard', icon: 'i-heroicons-home', to: '/' },
+        { label: 'Projects', icon: 'i-heroicons-squares-2x2', to: '/projects' },
         { label: 'Template Settings', icon: 'i-heroicons-cog-6-tooth', to: '/settings' },
         { label: 'Domain Settings', icon: 'i-heroicons-globe-alt', to: '/website' },
         { label: 'Pricing Plans', icon: 'i-heroicons-credit-card', to: '/pricing' }

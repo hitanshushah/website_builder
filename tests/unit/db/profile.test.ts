@@ -72,6 +72,16 @@ describe('updateProfile', () => {
     expect(mockQuery.mock.calls[0][1]).toEqual([null, null, 'Bio', null, 'City', null, null, 1])
   })
 
+  it('writes street alongside the other location fields', async () => {
+    mockQuery.mockResolvedValue([])
+    await updateProfile(baseInput({ street: '12 Main St', city: 'City', province: 'Prov', country: 'CA' }))
+
+    const updateCall = mockQuery.mock.calls[0]
+    expect(String(updateCall[0])).toMatch(/street = \$4/)
+    // [name, designation, bio, street, city, province, country, profileId]
+    expect(updateCall[1]).toEqual(['Jane', 'Dev', null, '12 Main St', 'City', 'Prov', 'CA', 1])
+  })
+
   it('replaces the previous Profile Photo asset and inserts the new one', async () => {
     mockQuery
       .mockResolvedValueOnce([]) // 1. profiles UPDATE
@@ -357,6 +367,9 @@ describe('getProfileRow', () => {
     expect(sql).toMatch(/WITH user_profile/)
     expect(sql).toContain('profile_photo_url')
     expect(sql).toContain('projects_board_url')
+    // street must be read back, or every profile save blanks the stored value
+    expect(sql).toContain('p.street')
+    expect(sql).toContain('p.city')
     expect(sql).toContain(`display_name = 'Profile Photo'`)
     expect(sql).toContain(`at.key = 'documents'`)
     expect(sql).toContain(`'name', a.display_name`)
