@@ -554,8 +554,6 @@ describe('updateProject', () => {
       .mockResolvedValueOnce([]) // technology delete
       .mockResolvedValueOnce([]) // links delete
       .mockResolvedValueOnce([{ id: 12, filename: 'http://minio:4810/projectsdashboard/u/images/keep.png' }]) // current assets
-      .mockResolvedValueOnce([{ id: 9 }]) // asset_types select
-      .mockResolvedValueOnce([]) // asset insert
       .mockResolvedValueOnce([{ project: { id: 5 } }]) // getProjectRow
 
     await updateProject(
@@ -571,6 +569,53 @@ describe('updateProject', () => {
 
     expect(mockDeleteFile).not.toHaveBeenCalled()
     expect(sqls().some((q) => q.includes('DELETE FROM assets'))).toBe(false)
+    // The kept row must not be re-inserted — every save PUTs the full asset
+    // list, so re-inserting would append a duplicate row per asset per save.
+    expect(sqls().some((q) => q.includes('INSERT INTO assets'))).toBe(false)
+  })
+
+  it('skips re-inserting already-stored asset filenames but still inserts genuinely new ones', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 5 }]) // ownership
+      .mockResolvedValueOnce([{ id: 2 }]) // status
+      .mockResolvedValueOnce([]) // projects update
+      .mockResolvedValueOnce([]) // settings update
+      .mockResolvedValueOnce([]) // tag delete
+      .mockResolvedValueOnce([]) // technology delete
+      .mockResolvedValueOnce([]) // links delete
+      .mockResolvedValueOnce([
+        { id: 10, filename: 'http://minio:4810/projectsdashboard/u/images/a.png' },
+        { id: 11, filename: 'http://minio:4810/projectsdashboard/u/images/b.png' },
+      ]) // current assets
+      .mockResolvedValueOnce([{ id: 9 }]) // asset_types select (images, for the new asset only)
+      .mockResolvedValueOnce([]) // asset insert (new asset only)
+      .mockResolvedValueOnce([{ project: { id: 5 } }]) // getProjectRow
+
+    await updateProject(
+      5,
+      baseInput({
+        categoryName: undefined,
+        tags: [],
+        technologies: [],
+        links: [],
+        assets: [
+          { url: 'http://minio:4810/projectsdashboard/u/images/a.png', display_name: 'a.png', size: 1, mime_type: 'image/png', type: 'images' },
+          { url: 'http://minio:4810/projectsdashboard/u/images/b.png', display_name: 'b.png', size: 1, mime_type: 'image/png', type: 'images' },
+          { url: 'http://minio:4810/projectsdashboard/u/images/c.png', display_name: 'c.png', size: 1, mime_type: 'image/png', type: 'images' },
+        ],
+      })
+    )
+
+    expect(mockDeleteFile).not.toHaveBeenCalled()
+    expect(sqls().some((q) => q.includes('DELETE FROM assets'))).toBe(false)
+
+    const inserts = mockQuery.mock.calls.filter((c) => (c[0] as string).includes('INSERT INTO assets'))
+    expect(inserts).toHaveLength(1)
+    expect(inserts[0][1]).toEqual([5, 'c.png', 'http://minio:4810/projectsdashboard/u/images/c.png', 9])
+
+    // exactly one asset_types lookup — the two kept rows are not touched at all
+    const typeLookups = mockQuery.mock.calls.filter((c) => (c[0] as string).includes('SELECT id FROM asset_types'))
+    expect(typeLookups).toHaveLength(1)
   })
 
   it('continues when MinIO delete fails, still deleting the DB row', async () => {

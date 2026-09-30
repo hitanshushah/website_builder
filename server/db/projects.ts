@@ -103,18 +103,26 @@ function objectKeyFromUrl(url: string): string {
 
 // assets.filename stores the full public MinIO URL; removed rows are hard-deleted
 // and their MinIO object is removed (best effort, errors logged not thrown).
+// Rows whose filename is still submitted survive the delete pass and must NOT be
+// re-inserted: every save PUTs the full asset list, so re-inserting the kept
+// filenames would append a duplicate row per asset on each save (and deleting
+// one of the twins then hard-deletes the MinIO object the other one points at).
 async function syncAssets(projectId: number, assets: ProjectAssetInput[], existingAssetUrls: string[]) {
   const current = await query<{ id: number; filename: string }>(
     `SELECT id, filename FROM assets WHERE assetable_id = $1 AND assetable_type = 'App\\Models\\Project' AND deleted_at IS NULL`,
     [projectId]
   )
+  const keptFilenames = new Set<string>()
+  const submittedUrls = new Set(existingAssetUrls)
   for (const row of current) {
-    if (!existingAssetUrls.includes(row.filename)) {
+    if (submittedUrls.has(row.filename)) keptFilenames.add(row.filename)
+    else {
       await deleteFile(minioConfig.bucket, objectKeyFromUrl(row.filename)).catch((e: unknown) => console.error('MinIO delete failed', e))
       await query(`DELETE FROM assets WHERE id = $1`, [row.id])
     }
   }
   for (const asset of assets) {
+    if (keptFilenames.has(asset.url)) continue // already stored — keep the existing row
     const typeKey = asset.type || determineAssetType(asset.url.split('/').pop() || '', asset.mime_type)
     const typeId = await getOrCreateTypeId('asset_types', typeKey, typeKey)
     await query(

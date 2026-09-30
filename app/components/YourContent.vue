@@ -16,10 +16,8 @@
         :icon="section.icon"
         :icon-color="section.iconColor"
         :is-open="openSections[section.id]"
-        :show-info="section.id === 'projects' || section.id === 'user-info'"
         @toggle="toggleAccordion(section.id)"
         @add="addItem(section.id)"
-        @info="showInfoModal(section.id)"
       >
         <!-- Slot content for each section -->
         <template v-if="section.id === 'user-info'">
@@ -181,8 +179,6 @@
   @close="closeContactDetailsEditFormFromAdd" 
 />
 
-  <!-- ProjectsBoardInfoModal -->
-<ModalsProjectsBoardInfoModal v-if="showProjectsBoardInfoModal" :section="projectsBoardInfoSection" @close="closeProjectsBoardInfoModal" />
 
 </template>
 
@@ -519,19 +515,26 @@ const handleContactDetailsVisibilityToggled = (updatedProfile) => {
   }
 }
 
-const handleUserInfoUpdated = (updatedProfile) => {
-  if (projectsBoardData.value) {
-    projectsBoardData.value.userProfile = updatedProfile
+// Refresh from the server instead of assigning the emitted object: newly
+// uploaded documents carry no `id`, so the per-document delete buttons would
+// call DELETE /api/profile/assets?id=undefined until a reload.
+const handleUserInfoUpdated = async () => {
+  try {
+    const userId = userStore.user?.id
+    if (!userId) {
+      throw new Error('User not authenticated')
+    }
+
+    const response = await $fetch('/api/projectsboard', {
+      query: { userId }
+    })
+
+    if (projectsBoardData.value) {
+      projectsBoardData.value.userProfile = response.userProfile
+    }
+  } catch (error) {
+    console.error('Error refreshing user profile data:', error)
   }
-}
-
-const showInfoModal = (section) => {
-  projectsBoardInfoSection.value = section
-  showProjectsBoardInfoModal.value = true
-}
-
-const closeProjectsBoardInfoModal = () => {
-  showProjectsBoardInfoModal.value = false
 }
 
 // Generic delete handler
@@ -637,8 +640,6 @@ const showCertificationForm = ref(false)
 const showSkillsForm = ref(false)
 const showContactDetailsForm = ref(false)
 const showContactDetailsEditForm = ref(false)
-const showProjectsBoardInfoModal = ref(false)
-const projectsBoardInfoSection = ref('')
 
 const fetchProjectsBoardData = async () => {
   try {

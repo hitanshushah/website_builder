@@ -9,6 +9,13 @@ const list = ref<Project[]>([...props.projects])
 const dirty = computed(() => list.value.map((p) => p.id).join(',') !== props.projects.map((p) => p.id).join(','))
 const saving = ref(false)
 
+// A failed save leaves `saving` true; clear it whenever the project list is
+// refreshed so a reopened dialog is not stuck with a disabled Save button.
+watch(
+  () => props.projects,
+  () => { saving.value = false }
+)
+
 const save = async () => {
   saving.value = true
   emit('save', list.value.map((p) => p.id))
@@ -33,7 +40,7 @@ const save = async () => {
       </draggable>
       <p v-if="!list.length" class="text-sm text-gray-500 dark:text-gray-400 text-center py-6">No public projects to reorder</p>
       <div class="flex justify-end gap-3 mt-4">
-        <UButton color="neutral" variant="outline" :disabled="saving" @click="emit('close')">Cancel</UButton>
+        <UButton color="neutral" variant="outline" @click="emit('close')">Cancel</UButton>
         <UButton color="primary" :disabled="!dirty || saving" :loading="saving" @click="save">Save Order</UButton>
       </div>
     </div>

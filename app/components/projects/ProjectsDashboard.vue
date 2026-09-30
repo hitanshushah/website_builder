@@ -208,6 +208,9 @@ const saveOrder = async (ids: number[]) => {
     await fetchData()
   } catch (e: any) {
     toast.add({ title: 'Failed to save order', description: e.data?.statusMessage || e.message, color: 'error' })
+    // Close like the success path — leaving the dialog open left both Cancel
+    // and Save disabled, since the dialog's `saving` flag is never cleared.
+    showReorder.value = false
   }
 }
 
