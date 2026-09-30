@@ -15,6 +15,9 @@ export default defineEventHandler(async (event) => {
     if (!statusKey) {
       throw createError({ statusCode: 400, statusMessage: 'Status is required' })
     }
+    if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
+      throw createError({ statusCode: 400, statusMessage: 'End date must be after start date' })
+    }
     const allSettings = {
       showDescription: settings?.showDescription ?? true,
       showCategory: settings?.showCategory ?? true,

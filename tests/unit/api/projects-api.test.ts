@@ -18,8 +18,9 @@ vi.mock('../../../server/db/models', () => ({
 
 import { readBody, getQuery } from 'h3'
 import createHandler from '../../../server/api/projects.post'
+import updateHandler from '../../../server/api/projects.put'
 import statusesHandler from '../../../server/api/statuses.get'
-import { createProject, getActiveStatuses } from '../../../server/db/projects'
+import { createProject, updateProject, getActiveStatuses } from '../../../server/db/projects'
 
 beforeEach(() => vi.clearAllMocks())
 
@@ -36,6 +37,30 @@ describe('POST /api/projects', () => {
     })
     vi.mocked(createProject).mockResolvedValue({ id: 1, name: 'X' } as any)
     const res = await createHandler({} as any)
+    expect(res).toEqual({ success: true, data: { id: 1, name: 'X' } })
+  })
+})
+
+describe('PUT /api/projects', () => {
+  it('returns 400 when endDate is before startDate', async () => {
+    vi.mocked(getQuery).mockReturnValue({ id: '1' } as any)
+    vi.mocked(readBody).mockResolvedValue({
+      userId: 7, name: 'X', statusKey: 'planning', startDate: '2025-05-01', endDate: '2025-04-01',
+      tags: [], technologies: [], links: [], assets: [], settings: {},
+    })
+    await expect(updateHandler({} as any)).rejects.toMatchObject({ statusCode: 400 })
+    expect(updateProject).not.toHaveBeenCalled()
+  })
+
+  it('calls updateProject when endDate is after startDate', async () => {
+    vi.mocked(getQuery).mockReturnValue({ id: '1' } as any)
+    vi.mocked(readBody).mockResolvedValue({
+      userId: 7, name: 'X', statusKey: 'planning', startDate: '2025-05-01', endDate: '2025-06-01',
+      tags: [], technologies: [], links: [], assets: [], settings: {},
+    })
+    vi.mocked(updateProject).mockResolvedValue({ id: 1, name: 'X' } as any)
+    const res = await updateHandler({} as any)
+    expect(updateProject).toHaveBeenCalled()
     expect(res).toEqual({ success: true, data: { id: 1, name: 'X' } })
   })
 })

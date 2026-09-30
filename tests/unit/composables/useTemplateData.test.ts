@@ -6,7 +6,6 @@ import { processTemplateData } from '../../../app/composables/useTemplateData'
 vi.stubGlobal('useRuntimeConfig', () => ({
   public: {
     webbstyleDomain: 'webbstyle.com',
-    projectsboardDomain: 'projectsboard.live',
   },
 }))
 
@@ -55,7 +54,6 @@ beforeEach(() => {
   vi.stubGlobal('useRuntimeConfig', () => ({
     public: {
       webbstyleDomain: 'webbstyle.com',
-      projectsboardDomain: 'projectsboard.live',
     },
   }))
 })

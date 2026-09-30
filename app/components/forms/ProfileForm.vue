@@ -162,8 +162,10 @@ import { reactive, ref, watch } from 'vue'
 import { useUserStore } from '../../../stores/user'
 import type { ProjectLinkInput, UserProfile } from '~/types'
 
-const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.gif,.svg,.webp'
-const DOCUMENT_ACCEPT = '.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip,.rar'
+// Keep in sync with getLimits('profile-photo') / getLimits('profile-document')
+// in server/utils/uploadRules.ts (mime types mapped to extensions).
+const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.gif'
+const DOCUMENT_ACCEPT = '.jpg,.jpeg,.png,.gif,.webp,.svg,.mp4,.avi,.mov,.pdf,.doc,.docx,.txt'
 
 const props = defineProps<{ profile?: UserProfile | null }>()
 

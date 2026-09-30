@@ -8,18 +8,19 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@pinia/nuxt',
     '@nuxt/eslint',
+    'nuxt-nodemailer',
     '@unlok-co/nuxt-stripe'
   ],
-  // nodemailer: {
-  //   from: '"John Doe" <john@doe.com>',
-  //   host: 'smtp.mailtrap.io',
-  //   port: 465,
-  //   secure: true,
-  //   auth: {
-  //     user: 'john@doe.com',
-  //     pass: '',
-  //   },
-  // },
+  nodemailer: {
+    from: '"John Doe" <john@doe.com>',
+    host: 'smtp.mailtrap.io',
+    port: 465,
+    secure: true,
+    auth: {
+      user: 'john@doe.com',
+      pass: '',
+    },
+  },
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [
