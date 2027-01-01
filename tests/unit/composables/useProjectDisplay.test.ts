@@ -3,7 +3,7 @@ import {
   getStatusName,
   getStatusColor,
   formatDate,
-  formatDateRange,
+  formatProjectDates,
   formatFileSize,
   isPreviewable,
   getLinkIcon,
@@ -62,14 +62,15 @@ describe('formatDate', () => {
   })
 })
 
-describe('formatDateRange', () => {
+describe('formatProjectDates', () => {
   it('joins both ends of the range', () => {
-    expect(formatDateRange('2026-01-15T12:00:00Z', '2026-06-15T12:00:00Z')).toBe('Jan 2026 - Jun 2026')
+    expect(formatProjectDates('2026-01-15T12:00:00Z', '2026-06-15T12:00:00Z')).toBe('Jan 2026 - Jun 2026')
   })
 
-  it('renders an open range with Present', () => {
-    expect(formatDateRange('2026-01-15T12:00:00Z', undefined)).toBe('Jan 2026 - Present')
-    expect(formatDateRange(undefined, undefined)).toBe('Present - Present')
+  it('shows only the dates that exist (board behaviour)', () => {
+    expect(formatProjectDates('2026-01-15T12:00:00Z', undefined)).toBe('Jan 2026')
+    expect(formatProjectDates(undefined, '2026-06-15T12:00:00Z')).toBe('Jun 2026')
+    expect(formatProjectDates(undefined, undefined)).toBe('')
   })
 })
 

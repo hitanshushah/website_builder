@@ -25,8 +25,10 @@ export function formatDate(value?: string): string {
   return isNaN(d.getTime()) ? value : d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' })
 }
 
-export function formatDateRange(start?: string, end?: string): string {
-  return `${formatDate(start)} - ${formatDate(end)}`
+// Board behaviour: show only the dates that exist. Named apart from useTemplateData's
+// formatDateRange so Nuxt auto-imports don't shadow one with the other.
+export function formatProjectDates(start?: string, end?: string): string {
+  return [start, end].filter(Boolean).map((d) => formatDate(d)).join(' - ')
 }
 
 export function formatFileSize(bytes?: number): string {

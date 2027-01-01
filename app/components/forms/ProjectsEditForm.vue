@@ -53,7 +53,7 @@
               </UPopover>
             </UFormField>
 
-            <UFormField name="statusKey" label="Current Status" required>
+            <UFormField name="statusKey" label="Current Status">
               <USelect v-model="state.statusKey" :items="statusOptions" placeholder="Select status" class="w-full" />
             </UFormField>
           </div>
@@ -177,7 +177,7 @@
 import * as z from 'zod'
 import type { FormSubmitEvent } from '@nuxt/ui'
 import { CalendarDate, DateFormatter, getLocalTimeZone } from '@internationalized/date'
-import { reactive, ref, onMounted, shallowRef, watch } from 'vue'
+import { reactive, ref, onMounted, onBeforeUnmount, shallowRef, watch } from 'vue'
 import { useUserStore } from '../../../stores/user'
 import { formatFileSize, getAssetTypeKey, isPreviewable, toPreviewSettings } from '~/composables/useProjectDisplay'
 import type { PreviewSettingsInput, Project, ProjectAsset, ProjectAssetInput, ProjectLinkInput, Status } from '~/types'
@@ -192,7 +192,7 @@ const schema = z.object({
   categoryName: z.string().optional(),
   startDate: z.string().optional(),
   endDate: z.string().optional(),
-  statusKey: z.string().min(1, 'Status is required'),
+  statusKey: z.string().optional(),
 })
 
 type Schema = z.output<typeof schema>
@@ -343,7 +343,7 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
         categoryName: state.categoryName,
         startDate: state.startDate,
         endDate: state.endDate,
-        statusKey: state.statusKey,
+        statusKey: state.statusKey || null,
         tags: tags.value,
         technologies: technologies.value,
         links: links.value,
@@ -360,6 +360,15 @@ async function onSubmit(_event: FormSubmitEvent<Schema>) {
     loading.value = false
   }
 }
+
+// Escape closes the image preview first, then the form (not mid-save).
+const onEscape = (e: KeyboardEvent) => {
+  if (e.key !== 'Escape') return
+  if (preview.value) closePreview()
+  else if (!loading.value) emit('close')
+}
+onMounted(() => window.addEventListener('keydown', onEscape))
+onBeforeUnmount(() => window.removeEventListener('keydown', onEscape))
 
 onMounted(() => {
   fetchStatuses()

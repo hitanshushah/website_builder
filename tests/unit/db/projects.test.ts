@@ -220,6 +220,31 @@ describe('createProject', () => {
     expect(s.filter((q) => q.includes('INSERT INTO assets')).length).toBe(0)
   })
 
+  it('creates a project without a status (board allowed none): no status lookup, status_id null', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ n: 1 }]) // MAX(sorting_order)
+      .mockResolvedValueOnce([{ id: 99 }]) // project insert
+      .mockResolvedValueOnce([]) // settings insert
+      .mockResolvedValueOnce([]) // tag delete
+      .mockResolvedValueOnce([]) // technology delete
+      .mockResolvedValueOnce([]) // links delete
+      .mockResolvedValueOnce([]) // assets current select
+      .mockResolvedValueOnce([{ project: { id: 99 } }]) // getProjectRow
+
+    await createProject(
+      baseInput({ statusKey: undefined, categoryName: undefined, tags: [], technologies: [], links: [] })
+    )
+
+    expect(sqls().some((q) => q.includes('FROM status'))).toBe(false)
+    const projectInsert = mockQuery.mock.calls.find((c) => (c[0] as string).includes('INSERT INTO projects'))!
+    expect(projectInsert[1][5]).toBeNull()
+  })
+
+  it('rejects an unknown status key', async () => {
+    mockQuery.mockResolvedValueOnce([]) // status select: not found
+    await expect(createProject(baseInput({ statusKey: 'bogus' }))).rejects.toThrow('Invalid status')
+  })
+
   it('reuses an existing category instead of inserting', async () => {
     mockQuery
       .mockResolvedValueOnce([{ id: 2 }]) // status
@@ -343,6 +368,17 @@ describe('createProject', () => {
 })
 
 describe('updateProject', () => {
+  it('clears the status when none is given', async () => {
+    mockQuery
+      .mockResolvedValueOnce([{ id: 5 }]) // ownership check
+      .mockResolvedValueOnce([]) // projects update
+      .mockResolvedValue([]) // settings/tags/links/assets
+    await updateProject(5, baseInput({ statusKey: undefined, categoryName: undefined, tags: [], technologies: [], links: [] })).catch(() => {})
+    expect(sqls().some((q) => q.includes('FROM status'))).toBe(false)
+    const update = mockQuery.mock.calls.find((c) => (c[0] as string).includes('UPDATE projects SET'))!
+    expect(update[1][4]).toBeNull()
+  })
+
   it('updates project, settings, tags, links and inserts new assets', async () => {
     mockQuery
       .mockResolvedValueOnce([{ id: 5 }]) // 1. ownership check

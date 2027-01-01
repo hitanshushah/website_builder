@@ -157,7 +157,7 @@ export interface ProjectInput {
   categoryName?: string
   startDate?: string | null
   endDate?: string | null
-  statusKey: string
+  statusKey?: string | null
   tags: string[]
   technologies: string[]
   links: ProjectLinkInput[]

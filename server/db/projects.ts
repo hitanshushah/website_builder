@@ -204,12 +204,18 @@ export async function getAllProjects(userId: number): Promise<Project[]> {
   return rows.map((r) => r.project)
 }
 
+// Status is optional (the board stored NULL); an unknown key is still an error.
+async function resolveStatusId(statusKey?: string | null): Promise<number | null> {
+  if (!statusKey) return null
+  const rows = await query<{ id: number }>(`SELECT id FROM status WHERE key = $1 AND is_active = true`, [statusKey])
+  if (rows.length === 0) throw new Error('Invalid status')
+  return rows[0]!.id
+}
+
 export async function createProject(input: ProjectInput): Promise<Project> {
   if (!input.userId || !input.name) throw new Error('Project name and user ID are required')
 
-  const statusResult = await query<{ id: number }>(`SELECT id FROM status WHERE key = $1 AND is_active = true`, [input.statusKey])
-  if (statusResult.length === 0) throw new Error('Invalid status')
-  const statusId = statusResult[0]!.id
+  const statusId = await resolveStatusId(input.statusKey)
 
   const categoryId = input.categoryName ? await getOrCreateProjectCategory(input.userId, input.categoryName) : null
   const key = `${slugify(input.name)}-${Date.now()}`
@@ -246,15 +252,14 @@ export async function updateProject(projectId: number, input: ProjectInput): Pro
   const owned = await query(`SELECT id FROM projects WHERE id = $1 AND user_id = $2 AND deleted_at IS NULL`, [projectId, input.userId])
   if (owned.length === 0) throw new Error('Project not found')
 
-  const statusResult = await query<{ id: number }>(`SELECT id FROM status WHERE key = $1 AND is_active = true`, [input.statusKey])
-  if (statusResult.length === 0) throw new Error('Invalid status')
+  const statusId = await resolveStatusId(input.statusKey)
 
   const categoryId = input.categoryName ? await getOrCreateProjectCategory(input.userId, input.categoryName) : null
 
   await query(
     `UPDATE projects SET name = $1, description = $2, start_date = $3, end_date = $4, status_id = $5, category_id = $6, updated_at = NOW()
      WHERE id = $7 AND user_id = $8`,
-    [input.name, input.description || null, input.startDate || null, input.endDate || null, statusResult[0]!.id, categoryId, projectId, input.userId]
+    [input.name, input.description || null, input.startDate || null, input.endDate || null, statusId, categoryId, projectId, input.userId]
   )
 
   const s = input.settings

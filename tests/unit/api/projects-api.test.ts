@@ -30,6 +30,13 @@ describe('POST /api/projects', () => {
     await expect(createHandler({} as any)).rejects.toMatchObject({ statusCode: 400 })
   })
 
+  it('accepts a project without a status', async () => {
+    vi.mocked(readBody).mockResolvedValue({ userId: 7, name: 'X', tags: [], technologies: [], links: [], assets: [], settings: {} })
+    vi.mocked(createProject).mockResolvedValue({ id: 1, name: 'X' } as any)
+    await expect(createHandler({} as any)).resolves.toMatchObject({ success: true })
+    expect(vi.mocked(createProject).mock.calls[0][0].statusKey).toBeUndefined()
+  })
+
   it('creates and returns project', async () => {
     vi.mocked(readBody).mockResolvedValue({
       userId: 7, name: 'X', statusKey: 'planning', tags: [], technologies: [], links: [], assets: [],

@@ -9,9 +9,6 @@ export default defineEventHandler(async (event) => {
     if (!userId || !name) {
       throw createError({ statusCode: 400, statusMessage: 'Project name is required' })
     }
-    if (!statusKey) {
-      throw createError({ statusCode: 400, statusMessage: 'Status is required' })
-    }
     if (startDate && endDate && new Date(endDate) < new Date(startDate)) {
       throw createError({ statusCode: 400, statusMessage: 'End date must be after start date' })
     }
