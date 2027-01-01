@@ -20,9 +20,13 @@ export default defineNuxtRouteMiddleware(async (to) => {
   if (!event) return
 
   const headers = useRequestHeaders()
-  const username = headers['x-username']
-  const name = headers['x-authentik-name']
-  const email = headers['x-authentik-email']
+  // Identity headers are only trusted on the Authentik-protected admin host;
+  // on public hosts they come from the client and would allow impersonation.
+  const { getTrustedIdentity } = await import('../../server/utils/auth')
+  const identity = getTrustedIdentity(event)
+  const username = identity?.username
+  const name = identity?.name
+  const email = identity?.email
 
   const config = useRuntimeConfig()
   const logoutUrl = (config.public.authentikLogoutUrl as string) || '/logout'

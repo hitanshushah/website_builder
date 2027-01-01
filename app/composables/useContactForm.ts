@@ -13,28 +13,6 @@ export const useContactForm = () => {
   const isSubmitting = ref(false)
   const errors = ref<Record<string, string>>({})
   
-  // Fetch user email based on override_email logic
-  const fetchUserEmail = async (userId: number): Promise<string | null> => {
-    try {
-      const response = await $fetch<{
-        success: boolean
-        email: string | null
-        override_email: boolean | null
-        has_secondary_email: boolean
-      }>('/api/user-email', {
-        query: { userId }
-      })
-
-      if (response.success) {
-        return response.email
-      }
-      
-      return null
-    } catch (error) {
-      return null
-    }
-  }
-
   // Validation function
   const validateForm = (data: ContactFormData): boolean => {
     errors.value = {}
@@ -109,6 +87,5 @@ export const useContactForm = () => {
     sendMessage,
     validateForm,
     resetForm,
-    fetchUserEmail
   }
 }

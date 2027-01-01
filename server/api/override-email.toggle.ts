@@ -1,8 +1,9 @@
+import { requireUser } from '../utils/auth'
 import { toggleOverrideEmail } from '../db/contactDetails'
 
 export default defineEventHandler(async (event) => {
   try {
-    const { userId } = await readBody(event)
+    const userId = requireUser(event).id
 
     if (!userId) {
       throw createError({

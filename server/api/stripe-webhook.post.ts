@@ -1,5 +1,6 @@
 import Stripe from 'stripe'
 import { query } from '../db/db'
+import { sendSubscriptionEmail } from '../utils/emails'
 
 // Helper function to get plan prices from database
 async function getPlanPrices(): Promise<{ plusPrice: number; proPrice: number }> {
@@ -186,14 +187,7 @@ export default defineEventHandler(async (event) => {
                   }
                 
                 try {
-                  const result = await $fetch('/api/send-subscription', {
-                      method: 'POST',
-                      body: {
-                        userName: userName,
-                        userEmail: userEmail,
-                        planName: planName
-                      }
-                    })
+                  await sendSubscriptionEmail({ userName, userEmail, planName })
 
                     console.log(`Subscription confirmation email sent to ${userEmail} for plan ${planName}`)
                 } catch (error) {

@@ -6,9 +6,10 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const event = useRequestEvent()
   if (!event) return
 
-  const headers = useRequestHeaders()
-  const username = headers['x-username']
-  const email = headers['x-authentik-email']
+  const { getTrustedIdentity } = await import('../../server/utils/auth')
+  const identity = getTrustedIdentity(event)
+  const username = identity?.username
+  const email = identity?.email
 
   if (!username || !email) {
     throw createError({

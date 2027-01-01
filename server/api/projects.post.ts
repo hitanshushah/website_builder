@@ -1,9 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { defineEventHandler, readBody, createError } from 'h3'
 import { createProject } from '../db/projects'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.userId = requireUser(event).id // never trust a client-sent user id
     const { userId, name, description, categoryName, startDate, endDate, statusKey, tags = [], technologies = [], links = [], assets = [], settings } = body
 
     if (!userId || !name) {

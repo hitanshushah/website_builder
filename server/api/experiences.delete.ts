@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { deleteExperience } from '../db/experiences'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'experiences', getQuery(event).id)
   try {
     const experienceId = Number(getQuery(event).id)
     

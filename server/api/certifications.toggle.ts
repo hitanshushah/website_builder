@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { toggleHideOnWebsite } from '../db/certifications'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'certifications', (await readBody(event))?.id)
   try {
     const { id } = await readBody(event)
 

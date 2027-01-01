@@ -1,6 +1,10 @@
+import { requireOwnership } from '../utils/auth'
 import { updateSkill } from '../db/skills'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'skills', (await readBody(event))?.id)
+  const categoryId = (await readBody(event))?.category_id
+  if (categoryId) await requireOwnership(event, 'skill_categories', categoryId)
   try {
     const body = await readBody(event)
     const { 

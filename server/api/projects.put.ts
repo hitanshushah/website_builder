@@ -1,9 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { defineEventHandler, readBody, getQuery, createError } from 'h3'
 import { updateProject } from '../db/projects'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.userId = requireUser(event).id // never trust a client-sent user id
     const projectId = Number(getQuery(event).id)
     if (!projectId) {
       throw createError({ statusCode: 400, statusMessage: 'Project ID is required' })

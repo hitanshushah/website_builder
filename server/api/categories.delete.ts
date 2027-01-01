@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { deleteCategory } from '../db/categories'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'skill_categories', getQuery(event).id)
   try {
     const categoryId = Number(getQuery(event).id)
     

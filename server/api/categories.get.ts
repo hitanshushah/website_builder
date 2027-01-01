@@ -1,8 +1,9 @@
+import { requireUser } from '../utils/auth'
 import { getCategories } from '../db/categories'
 
 export default defineEventHandler(async (event) => {
   try {
-    const userId = Number(getQuery(event).userId)
+    const userId = requireUser(event).id
     
     if (!userId) {
       throw createError({

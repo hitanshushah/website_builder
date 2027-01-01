@@ -1,8 +1,9 @@
+import { requireUser } from '../utils/auth'
 import { getAccessToken } from '../db/accessToken'
 
 export default defineEventHandler(async (event) => {
   try {
-    const { userId } = getQuery(event)
+    const userId = String(requireUser(event).id)
 
     if (!userId) {
       throw createError({

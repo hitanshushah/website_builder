@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { softDeleteColor, updateUserTemplatesWithDefaultColor } from '../db/colors'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'colors', getQuery(event).id)
   try {
     const query = getQuery(event)
     const colorId = query.id

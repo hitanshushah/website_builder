@@ -1,9 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { deletePersonalWebsiteUrl } from '../db/websiteUrl'
 import { validateProPlan } from '../utils/planValidation'
 
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery(event)
+    query.userId = String(requireUser(event).id) // never trust a client-sent user id
     const userId = query.userId || query.id
 
     if (!userId) {

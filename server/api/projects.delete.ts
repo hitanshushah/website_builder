@@ -1,10 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { defineEventHandler, getQuery, createError } from 'h3'
 import { deleteProject } from '../db/projects'
 
 export default defineEventHandler(async (event) => {
   try {
     const projectId = Number(getQuery(event).id)
-    const userId = Number(getQuery(event).userId)
+    const userId = requireUser(event).id
     if (!projectId || !userId) {
       throw createError({ statusCode: 400, statusMessage: 'Project ID and user ID are required' })
     }

@@ -1,8 +1,10 @@
+import { requireUser } from '../utils/auth'
 import { generateAccessToken } from '../db/accessToken'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.userId = requireUser(event).id // never trust a client-sent user id
     const { userId } = body
 
     if (!userId) {

@@ -1,10 +1,11 @@
+import { requireUser } from '../../utils/auth'
 import { defineEventHandler, getQuery, createError } from 'h3'
 import { removeProfilePhoto } from '../../db/profile'
 import { ProfileModel } from '../../db/models'
 
 export default defineEventHandler(async (event) => {
   try {
-    const userId = Number(getQuery(event).userId)
+    const userId = requireUser(event).id
     if (!userId) {
       throw createError({ statusCode: 400, statusMessage: 'User ID is required' })
     }

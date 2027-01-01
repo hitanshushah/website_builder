@@ -1,3 +1,4 @@
+import { escapeHtml, getContactRecipientEmail } from '../utils/emails'
 export default defineEventHandler(async (event) => {
   try {
 
@@ -11,25 +12,10 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    // Fetch user email if userId is provided
-    let userEmail = null
-    if (body.userId) {
-      try {
-        const response = await $fetch<{
-          success: boolean
-          email: string | null
-          override_email: boolean | null
-          has_secondary_email: boolean
-        }>('/api/user-email', {
-          query: { userId: body.userId }
-        })
-
-        if (response.success) {
-          userEmail = response.email
-        }
-      } catch (error) {
-        console.error('Failed to fetch user email:', error)
-      }
+    // Recipient is resolved server-side from the website owner's id; the visitor never sees it.
+    const userEmail = body.userId ? await getContactRecipientEmail(Number(body.userId)) : null
+    if (!userEmail) {
+      throw createError({ statusCode: 400, statusMessage: 'Website owner not found' })
     }
 
     // Use nodemailer to send email
@@ -46,9 +32,9 @@ export default defineEventHandler(async (event) => {
 
     const emailHtml = `
       <h3>New Contact Form Submission</h3>
-      <p><strong>Name:</strong> ${body.name}</p>
-      <p><strong>Email:</strong> ${body.email}</p>
-      ${body.message ? `<p><strong>Message:</strong></p><p>${body.message}</p>` : ''}
+      <p><strong>Name:</strong> ${escapeHtml(body.name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(body.email)}</p>
+      ${body.message ? `<p><strong>Message:</strong></p><p>${escapeHtml(body.message)}</p>` : ''}
       <p><em>This email was sent from the contact form on your website.</em></p>
       <p><em>Powered by ${brandName} - <a href="${brandUrl}" target="_blank" rel="noopener noreferrer">${brandUrl}</a></em></p>
     `

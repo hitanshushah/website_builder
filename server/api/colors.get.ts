@@ -1,8 +1,10 @@
+import { requireUser } from '../utils/auth'
 import { getColors } from '../db/colors'
 
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery(event)
+    query.userId = String(requireUser(event).id) // never trust a client-sent user id
     const userId = query.userId ? parseInt(query.userId as string) : undefined
 
     const colors = await getColors(userId)

@@ -1,19 +1,28 @@
 # TECH_DEBT
 
-## API handlers trust `userId` from the request body (cross-user writes)
+## App port 9001 reachable on the LAN, bypassing Caddy + Authentik
 
-- File/area: `server/api/*.ts` (projects, profile, education, certifications,
-  publications, achievements, contact-details, website-url, stripe checkout, ...)
-- Issue: handlers read `userId` from the JSON body instead of resolving it from
-  the Authentik identity (`x-username` / `x-authentik-email` headers set by
-  Caddy). Any signed-in user can send another user's id and create, edit or
-  delete that user's data. Ownership checks (`WHERE user_id = $2`) compare
-  against the same attacker-supplied id, so they do not help.
-- Risk: high (multi-user product; any authenticated account can modify others)
-- Effort: medium (one server util `requireUser(event)` that maps headers to the
-  users row; replace body `userId` in every handler; tests per handler)
-- Deferred because: pre-existing app-wide pattern, not introduced by the
-  projects-board merge; needs its own focused change.
+- File/area: `docker-compose.yml` (`ports: "9001:3000"`), homeserver network
+- Issue: the app trusts Authentik identity headers when `Host` is the admin
+  host. A client that can reach `10.0.0.215:9001` directly can send
+  `Host: admin.webbstyle.com` plus forged `X-Username`/`X-Authentik-Email` and
+  skip Authentik entirely. Through Caddy this is not possible.
+- Risk: medium (requires LAN access, or 9001 being port-forwarded)
+- Effort: small (put caddy and the app on a shared docker network and drop the
+  published port, or firewall 9001 to the caddy container only)
+- Deferred because: infra change on the shared homeserver, outside this repo.
+- Tracked in: none
+
+## Public Caddy blocks pass client identity headers through
+
+- File/area: homeserver `server/caddy/sites-enabled/website` (`*.webbstyle.com`),
+  `dynamic-hosts.Caddyfile` (`:443`)
+- Issue: these blocks proxy without Authentik and forward client-supplied
+  `X-Username` / `X-Authentik-*` headers. The app now ignores them on non-admin
+  hosts, but stripping them at the proxy is the second layer.
+- Risk: low (app-side check in `server/utils/auth.ts` covers it)
+- Effort: small (`header_up -X-Username -X-Email -X-Name -X-Authentik-*` in both blocks; needs sudo)
+- Deferred because: files are root-owned; change applied by the server owner.
 - Tracked in: none
 
 ## Multi-statement project/profile writes run without transactions

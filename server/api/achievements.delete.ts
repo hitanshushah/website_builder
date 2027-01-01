@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { deleteAchievement } from '../db/achievements'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'achievements', getQuery(event).id)
   try {
     const achievementId = Number(getQuery(event).id)
     

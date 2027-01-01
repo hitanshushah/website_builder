@@ -1,6 +1,7 @@
 import { query } from './db'
 import type { Profile } from '../../app/types'
 import { getBaseDomain } from '../utils/domainUtils'
+import { checkDomain } from '../utils/pingDomain'
 
 async function verifyDomainOwnership(profile: Profile, hostUrl: string): Promise<{ isVerified: boolean; error?: string }> {
   try {
@@ -13,14 +14,7 @@ async function verifyDomainOwnership(profile: Profile, hostUrl: string): Promise
     }
 
     // Use the existing ping-domain API to verify domain ownership
-    const pingResponse = await $fetch('/api/ping-domain', {
-      method: 'POST',
-      body: {
-        domain: baseDomain,
-        expectedHostname: ddns,
-        userId: profile.user_id
-      }
-    })
+    const pingResponse = await checkDomain({ domain: baseDomain, expectedHostname: ddns, userId: profile.user_id })
 
     if (pingResponse.success && pingResponse.isCorrect) {
       return { isVerified: true }

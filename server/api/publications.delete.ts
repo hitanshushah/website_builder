@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { deletePublication } from '../db/publications'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'publications', getQuery(event).id)
   try {
     const publicationId = Number(getQuery(event).id)
     
