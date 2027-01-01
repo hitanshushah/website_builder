@@ -60,12 +60,15 @@ export async function updateProfile(input: ProfileUpdateInput): Promise<void> {
     ]
   )
 
-  // Profile photo: replace previous 'Profile Photo' asset when a new photo URL is provided.
-  if (input.photoUrl) {
-    const previous = await query<{ id: number; filename: string }>(
-      `SELECT id, filename FROM assets WHERE assetable_id = $1 AND assetable_type = 'App\\Models\\Profile' AND display_name = 'Profile Photo' AND deleted_at IS NULL`,
-      [input.profileId]
-    )
+  // Profile photo: replace the previous 'Profile Photo' asset only when the URL changed.
+  // The form always resends the current URL; deleting it would remove the live file.
+  const previous = input.photoUrl
+    ? await query<{ id: number; filename: string }>(
+        `SELECT id, filename FROM assets WHERE assetable_id = $1 AND assetable_type = 'App\\Models\\Profile' AND display_name = 'Profile Photo' AND deleted_at IS NULL`,
+        [input.profileId]
+      )
+    : []
+  if (input.photoUrl && !previous.some((row) => row.filename === input.photoUrl)) {
     for (const row of previous) await deleteAssetRow(row)
 
     const imageTypeId = await getAssetTypeId('images')

@@ -106,6 +106,19 @@ describe('updateProfile', () => {
     expect(photoInsert[1]).toEqual([1, newPhoto, 5])
   })
 
+  it('keeps the photo untouched when the submitted URL is the current one (regression: save deleted the photo file)', async () => {
+    mockQuery
+      .mockResolvedValueOnce([]) // profiles UPDATE
+      .mockResolvedValueOnce([{ id: 41, filename: PHOTO }]) // current photo select
+      .mockResolvedValue([]) // links delete, documents select
+
+    await updateProfile(baseInput({ photoUrl: PHOTO }))
+
+    expect(mockDeleteFile).not.toHaveBeenCalled()
+    expect(sqls().some((q) => /DELETE FROM assets/.test(q))).toBe(false)
+    expect(sqls().some((q) => /INSERT INTO assets/.test(q))).toBe(false)
+  })
+
   it('creates the images asset type if missing when replacing a photo', async () => {
     mockQuery
       .mockResolvedValueOnce([]) // UPDATE
