@@ -264,6 +264,7 @@ onUnmounted(() => {
             <a v-if="data.projects.length" href="#projects" class="text-[var(--color-fourth)] hover:text-[var(--color-primary)] transition">Projects</a>
             <a v-if="data.skills.length" href="#skills" class="text-[var(--color-fourth)] hover:text-[var(--color-primary)] transition">Skills</a>
             <a v-if="data.certifications.length" href="#certifications" class="text-[var(--color-fourth)] hover:text-[var(--color-primary)] transition">Certifications</a>
+            <a v-if="data.courses?.length" href="#courses" class="text-[var(--color-fourth)] hover:text-[var(--color-primary)] transition">Courses</a>
             <a href="#contact" class="text-[var(--color-fourth)] hover:text-[var(--color-primary)] transition">Contact</a>
           </div>
           <button @click="toggleMobileMenu" class="md:hidden text-[var(--color-fourth)]">
@@ -280,6 +281,7 @@ onUnmounted(() => {
           <a v-if="data.projects.length" href="#projects" @click="closeMobileMenu" class="block py-2 text-[var(--color-fourth)] hover:text-[var(--color-primary)]">Projects</a>
           <a v-if="data.skills.length" href="#skills" @click="closeMobileMenu" class="block py-2 text-[var(--color-fourth)] hover:text-[var(--color-primary)]">Skills</a>
           <a v-if="data.certifications.length" href="#certifications" @click="closeMobileMenu" class="block py-2 text-[var(--color-fourth)] hover:text-[var(--color-primary)]">Certifications</a>
+          <a v-if="data.courses?.length" href="#courses" @click="closeMobileMenu" class="block py-2 text-[var(--color-fourth)] hover:text-[var(--color-primary)]">Courses</a>
           <a href="#contact" @click="closeMobileMenu" class="block py-2 text-[var(--color-fourth)] hover:text-[var(--color-primary)]">Contact</a>
         </div>
       </div>
@@ -659,7 +661,7 @@ onUnmounted(() => {
     </section>
     
     <!-- Certifications & Achievements Section -->
-    <section v-if="data.certifications.length || data.achievements.length || data.publications.length" id="certifications" class="py-16 px-4 bg-[var(--color-background)]">
+    <section v-if="data.certifications.length || data.courses?.length || data.achievements.length || data.publications.length" id="certifications" class="py-16 px-4 bg-[var(--color-background)]">
       <div class="container mx-auto max-w-6xl">
         <!-- Certifications -->
         <div v-if="data.certifications.length" class="mb-16">
@@ -670,6 +672,36 @@ onUnmounted(() => {
           <div class="pt-8">
             <div class="flex flex-wrap justify-center gap-8">
               <div v-for="cert in data.certifications" :key="cert.id" class="bg-[var(--color-primary)] border-2 border-[var(--color-secondary)] rounded-lg p-4 shadow-md hover:shadow-xl transition min-w-0 flex-1" style="min-width: 300px; max-width: 500px;">
+                <div class="flex flex-col">
+                  <h3 class="text-lg font-bold text-[var(--color-background)] mb-2">
+                    {{ cert.name }}<span v-if="cert.institute_name" class="font-normal text-[var(--color-background)]">,</span> <span v-if="cert.institute_name" class="font-normal text-[var(--color-background)]">{{ cert.institute_name }}</span>
+                  </h3>
+                  <p v-if="cert.description" class="text-[var(--color-background)] mb-3 text-sm whitespace-pre-wrap">{{ cert.description }}</p>
+                  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <p class="text-xs text-[var(--color-background)]">{{ formatDateRange(cert.start_date, cert.end_date) }}</p>
+                    <a 
+                      v-if="cert.certificate_pdf"
+                      :href="cert.certificate_pdf" 
+                      target="_blank"
+                      class="px-3 py-1 bg-[var(--color-secondary)] text-[var(--color-background)] rounded hover:bg-opacity-90 transition text-xs whitespace-nowrap"
+                    >
+                      View Certificate
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Courses -->
+        <div v-if="data.courses?.length" id="courses" class="mb-16">
+          <div class="flex items-center">
+            <div class="w-3 h-3 bg-[var(--color-primary)] mr-3"></div>
+            <h2 class="text-4xl font-light text-[var(--color-fourth)]">Courses</h2>
+          </div>
+          <div class="pt-8">
+            <div class="flex flex-wrap justify-center gap-8">
+              <div v-for="cert in data.courses" :key="cert.id" class="bg-[var(--color-primary)] border-2 border-[var(--color-secondary)] rounded-lg p-4 shadow-md hover:shadow-xl transition min-w-0 flex-1" style="min-width: 300px; max-width: 500px;">
                 <div class="flex flex-col">
                   <h3 class="text-lg font-bold text-[var(--color-background)] mb-2">
                     {{ cert.name }}<span v-if="cert.institute_name" class="font-normal text-[var(--color-background)]">,</span> <span v-if="cert.institute_name" class="font-normal text-[var(--color-background)]">{{ cert.institute_name }}</span>

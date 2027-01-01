@@ -254,6 +254,7 @@ const colorVars = computed(() => ({
           <li v-if="data.education.length"><a href="#education" @click="scrollToSection('education')">Education</a></li>
           <li v-if="data.skills.length"><a href="#skills" @click="scrollToSection('skills')">Skills</a></li>
           <li v-if="data.certifications.length"><a href="#certifications" @click="scrollToSection('certifications')">Certifications</a></li>
+          <li v-if="data.courses?.length"><a href="#courses" @click="scrollToSection('courses')">Courses</a></li>
           <li v-if="data.publications.length"><a href="#publication" @click="scrollToSection('publication')">Publications</a></li>
           <li><a href="#contact" @click="scrollToSection('contact')">Contact</a></li>
         </ul>
@@ -527,6 +528,29 @@ const colorVars = computed(() => ({
         <div class="serv-content">
           <div 
             v-for="cert in data.certifications" 
+            :key="cert.id" 
+            class="card"
+          >
+            <div class="box">
+              <div class="text"><h5>{{ cert.name }}</h5></div>
+              <p v-if="cert.institute_name">{{ cert.institute_name }}</p>
+              <p v-if="cert.description" class="whitespace-pre-wrap!">{{ cert.description }}</p>
+              <p v-if="cert.start_date">{{ formatDateRange(cert.start_date, cert.end_date) }}</p>
+              <div v-if="cert.certificate_pdf" class="cert-links">
+                <a :href="cert.certificate_pdf" target="_blank" class="demo">View Certificate</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Courses Section -->
+    <section v-if="data.courses?.length" class="education certification" id="courses">
+      <div class="max-width">
+        <h2 class="title" style="color: var(--background-color);">Courses</h2>
+        <div class="serv-content">
+          <div 
+            v-for="cert in data.courses" 
             :key="cert.id" 
             class="card"
           >

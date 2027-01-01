@@ -215,6 +215,7 @@ onUnmounted(() => {
                     <a v-if="data.skillsByCategory?.length" href="#skills" @click.prevent="scrollToSection('skills')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Skills</a>
                     <a v-if="data.education?.length" href="#education" @click.prevent="scrollToSection('education')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Education</a>
                     <a v-if="data.certifications?.length" href="#certifications" @click.prevent="scrollToSection('certifications')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Certifications</a>
+                    <a v-if="data.courses?.length" href="#courses" @click.prevent="scrollToSection('courses')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Courses</a>
                     <a v-if="data.publications?.length" href="#publications" @click.prevent="scrollToSection('publications')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Publications</a>
                     <a v-if="data.achievements?.length" href="#achievements" @click.prevent="scrollToSection('achievements')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Achievements</a>
                     <a href="#contact" @click.prevent="scrollToSection('contact')" class="hover:transition-colors text-sm xl:text-base" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Contact</a>
@@ -244,9 +245,11 @@ onUnmounted(() => {
                     <a v-if="data.skillsByCategory?.length" href="#skills" @click.prevent="scrollToSection('skills')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Skills</a>
                     <a v-if="data.education?.length" href="#education" @click.prevent="scrollToSection('education')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Education</a>
                     <a v-if="data.certifications?.length" href="#certifications" @click.prevent="scrollToSection('certifications')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Certifications</a>
+                    <a v-if="data.courses?.length" href="#courses" @click.prevent="scrollToSection('courses')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Courses</a>
                     <a v-if="data.publications?.length" href="#publications" @click.prevent="scrollToSection('publications')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Publications</a>
                     <a v-if="data.achievements?.length" href="#achievements" @click.prevent="scrollToSection('achievements')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Achievements</a>
                     <a v-if="data.certifications?.length" href="#certifications" @click.prevent="scrollToSection('certifications')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Certifications</a>
+                    <a v-if="data.courses?.length" href="#courses" @click.prevent="scrollToSection('courses')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Courses</a>
                     <a v-if="data.achievements?.length" href="#achievements" @click.prevent="scrollToSection('achievements')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Achievements</a>
                     <a href="#contact" @click.prevent="scrollToSection('contact')" class="block px-3 py-2 text-base font-medium hover:transition-colors" style="color: var(--fourth-color)" onmouseover="this.style.color='var(--primary-color)'" onmouseout="this.style.color='var(--fourth-color)'">Contact</a>
                 </div>
@@ -576,6 +579,40 @@ onUnmounted(() => {
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
                 <div 
                     v-for="cert in data.certifications" 
+                    :key="cert.id"
+                    class="p-6 sm:p-8 rounded-lg shadow-md hover:shadow-lg transition"
+                    style="background-color: var(--background-color)"
+                >
+                    <div class="flex items-start gap-4 mb-4">
+                        <div class="flex-1">
+                            <h3 class="text-xl sm:text-2xl font-bold mb-2 break-words" style="color: var(--secondary-color)">{{ cert.name }}</h3>
+                            <p v-if="cert.institute_name" class="text-base sm:text-lg font-semibold mb-3" style="color: var(--primary-color)">{{ cert.institute_name }}</p>
+                        </div>
+                    </div>
+                    <p v-if="cert.description" class="mb-4 text-sm sm:text-base break-words whitespace-pre-wrap" style="color: var(--fourth-color)">{{ cert.description }}</p>
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
+                        <span class="text-xs sm:text-sm" style="color: var(--fourth-color)">{{ formatYear(cert.start_date) }}</span>
+                        <a 
+                            v-if="cert.certificate_pdf"
+                            :href="cert.certificate_pdf" 
+                            target="_blank"
+                            class="px-3 sm:px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition self-start sm:self-auto"
+                            style="background-color: var(--primary-color); color: var(--background-color)"
+                        >
+                            <i class="fas fa-download mr-1!"></i>View Certificate
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- Courses Section -->
+    <section v-if="data.courses?.length" id="courses" class="py-16 sm:py-20 px-4" style="background-color: var(--secondary-color);">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-3xl sm:text-4xl font-bold mb-8 sm:mb-12 text-center" style="color: var(--background-color)">Courses</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8">
+                <div 
+                    v-for="cert in data.courses" 
                     :key="cert.id"
                     class="p-6 sm:p-8 rounded-lg shadow-md hover:shadow-lg transition"
                     style="background-color: var(--background-color)"

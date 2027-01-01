@@ -12,6 +12,7 @@ export interface ProcessedTemplateData {
   experiences: ProjectsBoardData['experiences']
   achievements: ProjectsBoardData['achievements']
   certifications: ProjectsBoardData['certifications']
+  courses: ProjectsBoardData['courses']
   publications: ProjectsBoardData['publications']
   skillsByCategory: Array<[string, Skill[]]>
 }
@@ -94,6 +95,7 @@ function processTemplateData(data: ProjectsBoardData | null): ProcessedTemplateD
   const visibleExperiences = data.experiences?.filter(exp => !exp.hide_on_website) || []
   const visibleAchievements = data.achievements?.filter(achievement => !achievement.hide_on_website) || []
   const visibleCertifications = data.certifications?.filter(cert => !cert.hide_on_website) || []
+  const visibleCourses = data.courses?.filter(course => !course.hide_on_website) || []
   const visiblePublications = data.publications?.filter(pub => !pub.hide_on_website) || []
 
   const categories = Array.from(
@@ -163,6 +165,7 @@ function processTemplateData(data: ProjectsBoardData | null): ProcessedTemplateD
     experiences: visibleExperiences,
     achievements: visibleAchievements,
     certifications: visibleCertifications,
+    courses: visibleCourses,
     publications: visiblePublications,
     skillsByCategory
   }

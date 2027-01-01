@@ -68,6 +68,7 @@ export function requireUser(event: H3Event): AuthUser {
 const OWNERSHIP: Record<string, string> = {
   achievements: `SELECT 1 FROM achievements t JOIN profiles p ON p.id = t.profile_id WHERE t.id = $1 AND p.user_id = $2`,
   certifications: `SELECT 1 FROM certifications t JOIN profiles p ON p.id = t.profile_id WHERE t.id = $1 AND p.user_id = $2`,
+  courses: `SELECT 1 FROM courses t JOIN profiles p ON p.id = t.profile_id WHERE t.id = $1 AND p.user_id = $2`,
   education: `SELECT 1 FROM education t JOIN profiles p ON p.id = t.profile_id WHERE t.id = $1 AND p.user_id = $2`,
   experiences: `SELECT 1 FROM experiences t JOIN profiles p ON p.id = t.profile_id WHERE t.id = $1 AND p.user_id = $2`,
   publications: `SELECT 1 FROM publications t JOIN profiles p ON p.id = t.profile_id WHERE t.id = $1 AND p.user_id = $2`,

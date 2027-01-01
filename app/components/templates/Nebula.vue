@@ -106,7 +106,7 @@ const navigationSections = computed(() => {
   if (props.data?.education?.length) sections.push('education')
   if (props.data?.projects?.length) sections.push('projects')
   if (props.data?.skillsByCategory?.length) sections.push('skills')
-  if (props.data?.certifications?.length || props.data?.achievements?.length) sections.push('certifications')
+  if (props.data?.certifications?.length || props.data?.courses?.length || props.data?.achievements?.length) sections.push('certifications')
   if (props.data?.publications?.length) sections.push('publications')
   sections.push('contact')
   return sections
@@ -895,7 +895,7 @@ onUnmounted(() => {
     <!-- Achievements Section -->
     <section 
       id="certifications"
-      v-if="data?.certifications?.length || data?.achievements?.length"
+      v-if="data?.certifications?.length || data?.courses?.length || data?.achievements?.length"
       class="py-20 relative"
       :style="{ backgroundColor: background }"
     >
@@ -933,6 +933,33 @@ onUnmounted(() => {
         <div v-if="data?.certifications?.length" class="mb-16">
           <div class="grid lg:grid-cols-2 gap-8">
             <div v-for="cert in data.certifications" :key="cert.id" class="rounded-xl shadow-lg p-8 hover:shadow-2xl transition-shadow" :style="{ backgroundColor: background }">
+              <div class="flex items-start gap-4 mb-4">
+                <div class="flex-1">
+                  <h3 class="text-2xl font-bold mb-1" :style="{ color: fourth }">{{ cert.name }}</h3>
+                  <h4 class="text-lg opacity-70 mb-3" :style="{ color: fourth }">{{ cert.institute_name }}</h4>
+                </div>
+              </div>
+              <p v-if="cert.description" class="mb-4 whitespace-pre-wrap" :style="{ color: fourth }">{{ cert.description }}</p>
+              <div class="flex justify-between items-center">
+                <span class="text-sm opacity-60" :style="{ color: fourth }">{{ formatDate(cert.start_date) }}</span>
+                <a 
+                  v-if="cert.certificate_pdf"
+                  :href="cert.certificate_pdf"
+                  target="_blank"
+                  class="px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
+                  :style="{ background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`, color: background }"
+                >
+                  <i class="fas fa-download mr-1"></i>View Certificate
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- Courses -->
+        <div v-if="data?.courses?.length" id="courses" class="mb-16">
+          <h2 class="text-3xl font-bold mb-8 text-center" :style="{ color: fourth }">Courses</h2>
+          <div class="grid lg:grid-cols-2 gap-8">
+            <div v-for="cert in data.courses" :key="cert.id" class="rounded-xl shadow-lg p-8 hover:shadow-2xl transition-shadow" :style="{ backgroundColor: background }">
               <div class="flex items-start gap-4 mb-4">
                 <div class="flex-1">
                   <h3 class="text-2xl font-bold mb-1" :style="{ color: fourth }">{{ cert.name }}</h3>

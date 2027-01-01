@@ -106,6 +106,17 @@
             <p class="text-sm text-gray-600 dark:text-gray-400">No certifications data available</p>
           </div>
         </template>
+        <template v-else-if="section.id === 'courses'">
+          <div v-if="loading">
+            <USkeleton class="h-24 w-full rounded-lg" />
+          </div>
+          <div v-else-if="projectsBoardData?.courses?.length">
+            <SectionsCourses :courses="projectsBoardData.courses" @deleted="handleCourseDeleted" @updated="handleCourseUpdated" @visibilityToggled="handleCourseVisibilityToggled" />
+          </div>
+          <div v-else>
+            <p class="text-sm text-gray-600 dark:text-gray-400">No courses data available</p>
+          </div>
+        </template>
         <template v-else-if="section.id === 'technologies'">
           <div v-if="loading">
             <USkeleton class="h-24 w-full rounded-lg" />
@@ -160,6 +171,7 @@
 
   <!-- CertificationForm Modal -->
 <FormsCertificationForm v-if="showCertificationForm" @close="closeCertificationForm" @save="saveCertification" />
+<FormsCourseForm v-if="showCourseForm" @close="closeCourseForm" @save="saveCourse" />
 
   <!-- SkillsForm Modal -->
 <FormsSkillsForm v-if="showSkillsForm" @close="closeSkillsForm" @save="saveSkill" />
@@ -237,6 +249,13 @@ const sections = computed(() => [
     icon: 'i-heroicons-document-text',
     iconColor: 'indigo'
   },
+  {
+    id: 'courses',
+    title: 'Courses',
+    itemCount: projectsBoardData.value?.courses?.length || 0,
+    icon: 'i-heroicons-book-open',
+    iconColor: 'indigo'
+  },
   // {
   //   id: 'technologies',
   //   title: 'Technologies',
@@ -268,6 +287,7 @@ const openSections = ref({
   'education': false,
   'skills': false,
   'certifications': false,
+  'courses': false,
   'technologies': false,
   'achievements': false,
   'publications': false
@@ -289,6 +309,8 @@ const addItem = (section) => {
     showPublicationsForm.value = true
   } else if (section === 'certifications') {
     showCertificationForm.value = true
+  } else if (section === 'courses') {
+    showCourseForm.value = true
   } else if (section === 'skills') {
     showSkillsForm.value = true
   } else if (section === 'contact-details') {
@@ -427,6 +449,33 @@ const saveCertification = async (data) => {
   }
 }
 
+const closeCourseForm = () => {
+  showCourseForm.value = false
+}
+const saveCourse = async (data) => {
+  // Refresh data from server to ensure all fields including dates are properly loaded
+  try {
+    const userId = userStore.user?.id
+    if (!userId) {
+      throw new Error('User not authenticated')
+    }
+    
+    const response = await $fetch('/api/projectsboard', {
+      query: { userId }
+    })
+    
+    // Update the courses with the fresh data from server
+    projectsBoardData.value.courses = response.courses || []
+    showCourseForm.value = false
+  } catch (error) {
+    console.error('Error refreshing courses data:', error)
+    // Fallback to the old method if refresh fails
+    projectsBoardData.value.courses = projectsBoardData.value.courses || []
+    projectsBoardData.value.courses.push(data)
+    showCourseForm.value = false
+  }
+}
+
 const closeSkillsForm = () => {
   showSkillsForm.value = false
 }
@@ -556,6 +605,7 @@ const handleEducationDeleted = (educationId) => handleItemDeleted(educationId, '
 const handleAchievementDeleted = (achievementId) => handleItemDeleted(achievementId, 'achievements')
 const handlePublicationDeleted = (publicationId) => handleItemDeleted(publicationId, 'publications')
 const handleCertificationDeleted = (certificationId) => handleItemDeleted(certificationId, 'certifications')
+const handleCourseDeleted = (courseId) => handleItemDeleted(courseId, 'courses')
 const handleSkillDeleted = (skillId) => handleItemDeleted(skillId, 'skills')
 
 const handleCategoryDeleted = (categoryId) => {
@@ -588,6 +638,8 @@ const handleItemUpdated = async (updatedItem, section) => {
       projectsBoardData.value.skills = response.skills || []
     } else if (section === 'certifications') {
       projectsBoardData.value.certifications = response.certifications || []
+    } else if (section === 'courses') {
+      projectsBoardData.value.courses = response.courses || []
     } else if (section === 'achievements') {
       projectsBoardData.value.achievements = response.achievements || []
     } else if (section === 'publications') {
@@ -610,6 +662,7 @@ const handleExperienceUpdated = (updatedExperience) => handleItemUpdated(updated
 const handleEducationUpdated = (updatedEducation) => handleItemUpdated(updatedEducation, 'education')
 const handleSkillUpdated = (updatedSkill) => handleItemUpdated(updatedSkill, 'skills')
 const handleCertificationUpdated = (updatedCertification) => handleItemUpdated(updatedCertification, 'certifications')
+const handleCourseUpdated = (updatedCourse) => handleItemUpdated(updatedCourse, 'courses')
 const handleAchievementUpdated = (updatedAchievement) => handleItemUpdated(updatedAchievement, 'achievements')
 const handlePublicationUpdated = (updatedPublication) => handleItemUpdated(updatedPublication, 'publications')
 
@@ -628,6 +681,7 @@ const handleExperienceVisibilityToggled = (updatedExperience) => handleVisibilit
 const handleEducationVisibilityToggled = (updatedEducation) => handleVisibilityToggled(updatedEducation, 'education')
 const handleSkillVisibilityToggled = (updatedSkill) => handleVisibilityToggled(updatedSkill, 'skills')
 const handleCertificationVisibilityToggled = (updatedCertification) => handleVisibilityToggled(updatedCertification, 'certifications')
+const handleCourseVisibilityToggled = (updatedCourse) => handleVisibilityToggled(updatedCourse, 'courses')
 const handleAchievementVisibilityToggled = (updatedAchievement) => handleVisibilityToggled(updatedAchievement, 'achievements')
 const handlePublicationVisibilityToggled = (updatedPublication) => handleVisibilityToggled(updatedPublication, 'publications')
 const handleProjectVisibilityToggled = (updatedProject) => handleVisibilityToggled(updatedProject, 'projects')
@@ -641,6 +695,7 @@ const showAchievementForm = ref(false)
 const showExperienceForm = ref(false)
 const showPublicationsForm = ref(false)
 const showCertificationForm = ref(false)
+const showCourseForm = ref(false)
 const showSkillsForm = ref(false)
 const showContactDetailsForm = ref(false)
 const showContactDetailsEditForm = ref(false)
