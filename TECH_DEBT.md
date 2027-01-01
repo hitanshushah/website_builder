@@ -1,5 +1,21 @@
 # TECH_DEBT
 
+## API handlers trust `userId` from the request body (cross-user writes)
+
+- File/area: `server/api/*.ts` (projects, profile, education, certifications,
+  publications, achievements, contact-details, website-url, stripe checkout, ...)
+- Issue: handlers read `userId` from the JSON body instead of resolving it from
+  the Authentik identity (`x-username` / `x-authentik-email` headers set by
+  Caddy). Any signed-in user can send another user's id and create, edit or
+  delete that user's data. Ownership checks (`WHERE user_id = $2`) compare
+  against the same attacker-supplied id, so they do not help.
+- Risk: high (multi-user product; any authenticated account can modify others)
+- Effort: medium (one server util `requireUser(event)` that maps headers to the
+  users row; replace body `userId` in every handler; tests per handler)
+- Deferred because: pre-existing app-wide pattern, not introduced by the
+  projects-board merge; needs its own focused change.
+- Tracked in: none
+
 ## Multi-statement project/profile writes run without transactions
 
 - File/area: `server/db/projects.ts`, `server/db/profile.ts`
