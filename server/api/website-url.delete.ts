@@ -1,8 +1,10 @@
+import { requireUser } from '../utils/auth'
 import { deleteWebsiteUrl } from '../db/websiteUrl'
 
 export default defineEventHandler(async (event) => {
   try {
     const query = getQuery(event)
+    query.userId = String(requireUser(event).id) // never trust a client-sent user id
     const userId = query.userId || query.id
 
     if (!userId) {

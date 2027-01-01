@@ -1,8 +1,14 @@
+import { getUserProfileId, requireOwnership, requireUser } from '../utils/auth'
 import { createSkill } from '../db/skills'
 
 export default defineEventHandler(async (event) => {
+  // Skill always goes on the caller's own profile, under one of their own categories.
+  const user = requireUser(event)
+  const incoming = await readBody(event)
+  incoming.profile_id = await getUserProfileId(user.id)
+  if (incoming.category_id) await requireOwnership(event, 'skill_categories', incoming.category_id)
   try {
-    const body = await readBody(event)
+    const body = incoming
     const { profile_id, name, category_id, proficiency_level, description } = body
 
     if (!profile_id || !name) {

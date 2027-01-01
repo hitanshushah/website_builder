@@ -1,7 +1,9 @@
+import { requireOwnership } from '../../utils/auth'
 import { defineEventHandler, getQuery, createError } from 'h3'
 import { removeProfileLink } from '../../db/profile'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'profile_links', getQuery(event).id)
   try {
     const linkId = Number(getQuery(event).id)
     if (!linkId) {

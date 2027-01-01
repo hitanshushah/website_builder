@@ -1,9 +1,10 @@
+import { requireUser } from '../utils/auth'
 import { getProjectsBoardData } from '../db/getProjectsBoardData'
 
 export default defineEventHandler(async (event) => {
   try {
     // Get userId from query param
-    const userId = Number(getQuery(event).userId)
+    const userId = requireUser(event).id
     
     if (!userId) {
       throw createError({

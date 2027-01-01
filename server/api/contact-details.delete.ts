@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { query } from '../db/db'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'profiles', getQuery(event).id)
   try {
     // This endpoint is called from the delete modal which passes ID as query param
     const queryParams = getQuery(event)

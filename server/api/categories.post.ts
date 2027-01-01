@@ -1,8 +1,10 @@
+import { requireUser } from '../utils/auth'
 import { createCategory, type SkillCategory } from '../db/categories'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.user_id = requireUser(event).id // never trust a client-sent user id
     const { user_id, name } = body
 
     if (!user_id || !name) {

@@ -1,9 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { checkColorKeyExists, createCustomColor } from '../db/colors'
 import { validatePlusPlan } from '../utils/planValidation'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.user_id = requireUser(event).id // never trust a client-sent user id
     const { name, primary_color, secondary_color, background_color, fourth_color, user_id } = body
 
     if (!name || !primary_color || !secondary_color || !background_color || !user_id) {

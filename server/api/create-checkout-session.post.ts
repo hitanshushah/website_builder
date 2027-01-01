@@ -1,3 +1,4 @@
+import { requireUser } from '../utils/auth'
 import Stripe from 'stripe'
 import { getPremiumPlanByKey } from '../db/premiumPlans'
 
@@ -19,6 +20,8 @@ export default defineEventHandler(async (event) => {
   }
 
   const body = await readBody(event)
+
+  body.userId = requireUser(event).id // never trust a client-sent user id
   const { planKey, userId } = body
 
   if (!planKey || !userId) {

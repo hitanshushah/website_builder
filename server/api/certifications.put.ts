@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { updateCertification } from '../db/certifications'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'certifications', (await readBody(event))?.id)
   try {
     const body = await readBody(event)
     const { 

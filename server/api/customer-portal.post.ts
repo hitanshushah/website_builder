@@ -1,3 +1,4 @@
+import { requireUser } from '../utils/auth'
 import Stripe from 'stripe'
 
 export default defineEventHandler(async (event) => {
@@ -8,6 +9,8 @@ export default defineEventHandler(async (event) => {
   })
 
   const body = await readBody(event)
+
+  body.userId = requireUser(event).id // never trust a client-sent user id
   const { userId, customerEmail } = body
 
   if (!userId) {

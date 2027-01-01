@@ -1,3 +1,4 @@
+import { requireUser } from '../utils/auth'
 import { defineEventHandler, readBody, createError } from 'h3'
 import { updateProfile } from '../db/profile'
 import { ProfileModel } from '../db/models'
@@ -5,6 +6,7 @@ import { ProfileModel } from '../db/models'
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.userId = requireUser(event).id // never trust a client-sent user id
     const { userId, name, designation, bio, street, city, province, country, photoUrl, links = [], documents = [] } = body
 
     if (!userId) {

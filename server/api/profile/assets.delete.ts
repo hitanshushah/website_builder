@@ -1,7 +1,9 @@
+import { requireOwnership } from '../../utils/auth'
 import { defineEventHandler, getQuery, createError } from 'h3'
 import { removeProfileAsset } from '../../db/profile'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'profile_assets', getQuery(event).id)
   try {
     const assetId = Number(getQuery(event).id)
     if (!assetId) {

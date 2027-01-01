@@ -1,3 +1,4 @@
+import { requireUser } from '../utils/auth'
 import { savePersonalWebsiteUrl } from '../db/websiteUrl'
 import { validateProPlan } from '../utils/planValidation'
 import { getBaseDomain } from '../utils/domainUtils'
@@ -5,6 +6,7 @@ import { getBaseDomain } from '../utils/domainUtils'
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.userId = requireUser(event).id // never trust a client-sent user id
     let { userId, personalWebsiteUrl } = body
 
     if (!userId || !personalWebsiteUrl) {

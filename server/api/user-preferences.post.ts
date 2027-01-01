@@ -1,9 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { saveUserPreferences } from '../db/userPreferences'
 import { validateTemplateAccess } from '../utils/planValidation'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.user_id = requireUser(event).id // never trust a client-sent user id
     const { user_id, template_id, color_id } = body
 
     if (!user_id) {

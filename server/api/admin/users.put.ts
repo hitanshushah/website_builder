@@ -1,28 +1,10 @@
+import { requireUser } from '../../utils/auth'
 import { UserModel } from '../../db/models'
 import { query } from '../../db/db'
 
 export default defineEventHandler(async (event) => {
-  // Check if user is super admin by getting user info from headers
-  const headers = getRequestHeaders(event)
-  const username = headers['x-username']
-  const email = headers['x-authentik-email']
-
-  if (!username || !email) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Page Not Found'
-    })
-  }
-
-  // Get user from database
-  const userDb = await UserModel.firstOrCreate(username, email)
-  
-  if (!(userDb as any).is_super_admin) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Page Not Found'
-    })
-  }
+  // server/middleware/auth.ts already rejected non-super-admins for /api/admin/*
+  const userDb = requireUser(event)
 
   const body = await readBody(event)
   const { userId, updates } = body

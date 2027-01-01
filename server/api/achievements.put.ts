@@ -1,6 +1,8 @@
+import { requireOwnership } from '../utils/auth'
 import { updateAchievement } from '../db/achievements'
 
 export default defineEventHandler(async (event) => {
+  await requireOwnership(event, 'achievements', (await readBody(event))?.id)
   try {
     const body = await readBody(event)
     const { id, description, hide_on_website } = body

@@ -1,9 +1,11 @@
+import { requireUser } from '../utils/auth'
 import { query } from '../db/db'
 import crypto from 'crypto'
 
 export default defineEventHandler(async (event) => {
   try {
     const body = await readBody(event)
+    body.userId = requireUser(event).id // never trust a client-sent user id
     const { userId } = body
 
     if (!userId) {
