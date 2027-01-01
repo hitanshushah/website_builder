@@ -201,6 +201,26 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
               AND c.hide_on_website = FALSE
         ),
 
+        'courses', (
+            SELECT COALESCE(jsonb_agg(
+                jsonb_build_object(
+                    'id', c.id,
+                    'name', c.name,
+                    'description', c.description,
+                    'start_date', c.start_date,
+                    'end_date', c.end_date,
+                    'institute_name', c.institute_name,
+                    'certificate_pdf', c.certificate_pdf,
+                    'hide_on_website', c.hide_on_website
+                )
+            ), '[]'::jsonb)
+            FROM courses c
+            JOIN profiles p ON c.profile_id = p.id
+            WHERE p.user_id = $1
+              AND c.deleted_at IS NULL
+              AND c.hide_on_website = FALSE
+        ),
+
         'achievements', (
             SELECT COALESCE(jsonb_agg(
                 jsonb_build_object(
@@ -527,6 +547,26 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
                 )
             ), '[]'::jsonb)
             FROM certifications c
+            JOIN profiles p ON c.profile_id = p.id
+            WHERE p.user_id = $1
+              AND c.deleted_at IS NULL
+              AND c.hide_on_website = FALSE
+        ),
+
+        'courses', (
+            SELECT COALESCE(jsonb_agg(
+                jsonb_build_object(
+                    'id', c.id,
+                    'name', c.name,
+                    'description', c.description,
+                    'start_date', c.start_date,
+                    'end_date', c.end_date,
+                    'institute_name', c.institute_name,
+                    'certificate_pdf', c.certificate_pdf,
+                    'hide_on_website', c.hide_on_website
+                )
+            ), '[]'::jsonb)
+            FROM courses c
             JOIN profiles p ON c.profile_id = p.id
             WHERE p.user_id = $1
               AND c.deleted_at IS NULL

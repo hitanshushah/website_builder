@@ -190,6 +190,18 @@ export interface Certification {
   hide_on_website?: boolean;
 }
 
+// Same shape as Certification ("same options as certifications").
+export interface Course {
+  id: number;
+  name: string;
+  description?: string;
+  start_date?: string;
+  end_date?: string;
+  institute_name?: string;
+  certificate_pdf?: string;
+  hide_on_website?: boolean;
+}
+
 export interface Achievement {
   id: number;
   description: string;
@@ -251,6 +263,7 @@ export interface ProjectsBoardData {
   userProfile: UserProfile;
   projects: Project[];
   certifications: Certification[];
+  courses: Course[];
   achievements: Achievement[];
   experiences: Experience[];
   publications: Publication[];

@@ -135,3 +135,16 @@ describe('processTemplateData user profile URLs', () => {
     expect(processed.userProfile.projects_board_url).not.toBe('myboard.projectsboard.live')
   })
 })
+
+describe('processTemplateData courses', () => {
+  const course = (id: number, hide_on_website = false) => ({ id, name: `Course ${id}`, institute_name: 'Uni', hide_on_website })
+
+  it('passes visible courses to templates and drops hidden ones', () => {
+    const processed = processTemplateData(boardData({ courses: [course(1), course(2, true), course(3)] }))!
+    expect(processed.courses.map((c) => c.id)).toEqual([1, 3])
+  })
+
+  it('returns an empty list when the API has no courses (older payloads)', () => {
+    expect(processTemplateData(boardData())!.courses).toEqual([])
+  })
+})

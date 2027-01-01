@@ -507,6 +507,35 @@ onMounted(() => {
               </div>
             </div>
           </section>
+          <!-- Courses -->
+            <section v-if="data.courses?.length" class="my-8 flex flex-col items-center justify-center min-h-fit mx-8 lg:mx-12 max-w-full break-words pt-0 lg:pt-0" id="courses">
+            <h1 class="text-4xl leading-[4rem] text-[var(--secondary-color)] self-start">Courses</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full max-w-full overflow-hidden my-5">
+              <div 
+                v-for="cert in data.courses" 
+                :key="cert.id" 
+                class="flex flex-col bg-[var(--background-color)] shadow-lg border border-[var(--fourth-color)] rounded-lg overflow-hidden"
+              >
+                <div class="p-4">
+                  <h3 class="text-[var(--fourth-color)] text-lg font-semibold mb-1">{{ cert.name }}</h3>
+                  <p v-if="cert.institute_name" class="text-sm font-semibold mb-2 uppercase text-[var(--fourth-color)] opacity-70">{{ cert.institute_name }}</p>
+                  <p class="text-[var(--fourth-color)] whitespace-pre-wrap text-sm leading-relaxed mb-3">{{ cert.description }}</p>
+                  
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs text-[var(--fourth-color)]">{{ formatYear(cert.start_date) }}</span>
+                    <a 
+                      v-if="cert.certificate_pdf"
+                      :href="cert.certificate_pdf" 
+                      target="_blank"
+                      class="text-xs py-1.5 px-3 bg-[var(--fourth-color)] text-[var(--background-color)] rounded-[15px] no-underline hover:opacity-80 transition-opacity duration-200"
+                    >
+                      View Certificate
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
 
           <!-- Achievements -->
           <section v-if="data.achievements?.length" class="my-8 flex flex-col items-center justify-center min-h-fit mx-8 lg:mx-12 max-w-full break-words pt-0 lg:pt-0" id="achievements">
@@ -620,7 +649,7 @@ onMounted(() => {
         <a v-if="data.education?.length" href="#education" @click.prevent="scrollToSection('education')" class="text-lg md:text-2xl lg:text-3xl text-[var(--light-grey)] my-0 lg:my-4 mx-2 md:mx-4 lg:mx-0 hover:text-[var(--fourth-color)] transition-colors duration-200 fa-solid fa-graduation-cap"></a>
         <a v-if="data.projects.length" href="#projects" @click.prevent="scrollToSection('projects')" class="text-lg md:text-2xl lg:text-3xl text-[var(--light-grey)] my-0 lg:my-4 mx-2 md:mx-4 lg:mx-0 hover:text-[var(--fourth-color)] transition-colors duration-200 fa-solid fa-code"></a>
         <a v-if="data.skillsByCategory?.length" href="#skills" @click.prevent="scrollToSection('skills')" class="text-lg md:text-2xl lg:text-3xl text-[var(--light-grey)] my-0 lg:my-4 mx-2 md:mx-4 lg:mx-0 hover:text-[var(--fourth-color)] transition-colors duration-200 fa-solid fa-lightbulb"></a>
-        <a v-if="data.certifications?.length || data.achievements?.length || data.publications?.length" href="#certifications" @click.prevent="scrollToSection('certifications')" class="text-lg md:text-2xl lg:text-3xl text-[var(--light-grey)] my-0 lg:my-4 mx-2 md:mx-4 lg:mx-0 hover:text-[var(--fourth-color)] transition-colors duration-200 fa-solid fa-award"></a>
+        <a v-if="data.certifications?.length || data.courses?.length || data.achievements?.length || data.publications?.length" href="#certifications" @click.prevent="scrollToSection('certifications')" class="text-lg md:text-2xl lg:text-3xl text-[var(--light-grey)] my-0 lg:my-4 mx-2 md:mx-4 lg:mx-0 hover:text-[var(--fourth-color)] transition-colors duration-200 fa-solid fa-award"></a>
         <a href="#contact" @click.prevent="scrollToSection('contact')" class="text-lg md:text-2xl lg:text-3xl text-[var(--light-grey)] my-0 lg:my-4 mx-2 md:mx-4 lg:mx-0 hover:text-[var(--fourth-color)] transition-colors duration-200 fa-solid fa-envelope"></a>
       </div>
       </div>

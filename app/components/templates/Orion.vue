@@ -48,6 +48,7 @@ const education = computed(() => props.data?.education || [])
 const experiences = computed(() => props.data?.experiences || [])
 const achievements = computed(() => props.data?.achievements || [])
 const certifications = computed(() => props.data?.certifications || [])
+const courses = computed(() => props.data?.courses || [])
 const publications = computed(() => props.data?.publications || [])
 
 // Create visible sections based on content availability
@@ -59,6 +60,7 @@ const visibleSections = computed(() => {
     { name: 'Skills', hasContent: (props.data?.skillsByCategory?.length || 0) > 0 },
     { name: 'Education', hasContent: sortedEducation.value?.length > 0 },
     { name: 'Certifications', hasContent: certifications.value?.length > 0 },
+    { name: 'Courses', hasContent: courses.value?.length > 0 },
     { name: 'Achievements', hasContent: achievements.value?.length > 0 },
     { name: 'Publications', hasContent: publications.value?.length > 0 },
     { name: 'Contact', hasContent: true } // Contact section always visible
@@ -835,6 +837,47 @@ const fourth = computed(() => props.fourth || '#10b981')
             <div 
               v-if="certifications?.length > 0"
               v-for="(cert, index) in certifications" 
+              :key="index"
+              class="backdrop-blur-lg rounded-2xl overflow-hidden border transition"
+              :style="{ backgroundColor: `${background}10`, borderColor: `${background}33` }"
+              :class="{ 'hover:opacity-90': true }"
+            >
+              <div class="p-8">
+                <div class="flex items-start gap-6 mb-4">
+                  <div class="flex-1">
+                    <h3 class="text-3xl font-bold mb-2" :style="{ color: background }">{{ cert.name }}</h3>
+                    <p v-if="cert.institute_name" class="text-xl font-semibold mb-2" :style="{ color: background }">{{ cert.institute_name }}</p>
+                    <p v-if="cert.description" class="mb-4 leading-relaxed whitespace-pre-wrap" :style="{ color: `${background}` }">{{ cert.description }}</p>
+                    <div v-if="cert.start_date || cert.end_date" class="text-sm mb-4" :style="{ color: `${background}` }">
+                      {{ formatDateRange(cert.start_date || null, cert.end_date || null) }}
+                    </div>
+                    <div v-if="cert.certificate_pdf" class="flex gap-4">
+                      <a 
+                        :href="cert.certificate_pdf" 
+                        target="_blank" 
+                        :style="{ color: background }"
+                        class="hover:opacity-80 font-semibold transition border backdrop-blur-lg px-4 py-2 rounded-full mt-4"
+                      >
+                        View Certificate →
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Section 6: Courses -->
+    <div v-if="courses?.length > 0" class="section" :data-index="sectionIndices['Courses']">
+      <div class="h-full flex items-center justify-center px-8" :style="{ background: `linear-gradient(135deg, ${secondary}80 0%, ${primary} 100%)` }">
+        <div class="section-content max-w-6xl w-full py-12 overflow-y-auto">
+          <h2 v-if="courses?.length > 0" class="text-5xl font-bold mb-12 text-center" :style="{ color: background }">Courses</h2>
+          <div class="grid md:grid-cols-2 gap-8">
+            <div 
+              v-if="courses?.length > 0"
+              v-for="(cert, index) in courses" 
               :key="index"
               class="backdrop-blur-lg rounded-2xl overflow-hidden border transition"
               :style="{ backgroundColor: `${background}10`, borderColor: `${background}33` }"
