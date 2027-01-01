@@ -1,15 +1,34 @@
-import type { ProjectsBoardData, Skill } from '~/types'
+import type { ProjectsBoardData, Project, PreviewSettingsInput, Skill } from '~/types'
+
+// A project as exposed to the templates: preview settings are normalized to the
+// camelCase, always-boolean shape the templates gate on.
+export type ProcessedProject = Omit<Project, 'settings'> & { settings: PreviewSettingsInput }
 
 export interface ProcessedTemplateData {
   userProfile: ProjectsBoardData['userProfile']
   skills: ProjectsBoardData['skills']
-  projects: ProjectsBoardData['projects']
+  projects: ProcessedProject[]
   education: ProjectsBoardData['education']
   experiences: ProjectsBoardData['experiences']
   achievements: ProjectsBoardData['achievements']
   certifications: ProjectsBoardData['certifications']
   publications: ProjectsBoardData['publications']
   skillsByCategory: Array<[string, Skill[]]>
+}
+
+// The API returns project settings in snake_case; templates read camelCase with
+// a default of visible, so a missing settings row never hides anything.
+function normalizeSettings(project: Project): PreviewSettingsInput {
+  return {
+    showDescription: project.settings?.show_description !== false,
+    showCategory: project.settings?.show_category !== false,
+    showStatus: project.settings?.show_status !== false,
+    showDates: project.settings?.show_dates !== false,
+    showTags: project.settings?.show_tags !== false,
+    showTechnologies: project.settings?.show_technologies !== false,
+    showLinks: project.settings?.show_links !== false,
+    showAssets: project.settings?.show_assets !== false,
+  }
 }
 
 // Fetch and process template data
@@ -69,7 +88,8 @@ function processTemplateData(data: ProjectsBoardData | null): ProcessedTemplateD
 
   // Filter visible items
   const visibleSkills = data.skills?.filter(skill => !skill.hide_on_website) || []
-  const visibleProjects = data.projects?.filter(project => !project.hide_on_website) || []
+  const visibleProjects = (data.projects?.filter(project => !project.hide_on_website) || [])
+    .map(project => ({ ...project, settings: normalizeSettings(project) }))
   const visibleEducation = data.education?.filter(edu => !edu.hide_on_website) || []
   const visibleExperiences = data.experiences?.filter(exp => !exp.hide_on_website) || []
   const visibleAchievements = data.achievements?.filter(achievement => !achievement.hide_on_website) || []
@@ -109,14 +129,12 @@ function processTemplateData(data: ProjectsBoardData | null): ProcessedTemplateD
     processedUserProfile.email = data.userProfile.secondary_email
   }
 
-  // Add domain suffix to website_url and projects_board_url
+  // Add domain suffix to website_url
   const config = useRuntimeConfig()
-  const domain = config.public.projectsboardDomain
   const webbstyleDomain = config.public.webbstyleDomain
-  
+
   // Create full URLs with domain suffix
   const fullWebsiteUrl = data.userProfile.website_url ? `${data.userProfile.website_url}.${webbstyleDomain}` : null
-  const fullProjectsBoardUrl = data.userProfile.projects_board_url ? `${data.userProfile.projects_board_url}.${domain}` : null
 
   // Handle website URL based on sharing preferences
   if (data.userProfile.share_website && data.userProfile.share_personal_website) {
@@ -128,9 +146,6 @@ function processTemplateData(data: ProjectsBoardData | null): ProcessedTemplateD
   } else {
     processedUserProfile.website_url = undefined
   }
-
-  // Set the projects_board_url with domain suffix
-  processedUserProfile.projects_board_url = fullProjectsBoardUrl
 
   if (skillsByCategory.length > 1) {
     skillsByCategory = skillsByCategory.sort(([a], [b]) => {

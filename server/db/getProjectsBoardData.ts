@@ -12,6 +12,7 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
             p.name,
             p.designation,
             p.bio,
+            p.street,
             p.city,
             p.province,
             p.country,
@@ -97,7 +98,6 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
                     'description', pr.description,
                     'start_date', pr.start_date,
                     'end_date', pr.end_date,
-                    'is_public', pr.is_public,
                     'hide_on_website', pr.hide_on_website,
                     'sorting_order', pr.sorting_order,
                     'created_at', pr.created_at,
@@ -158,6 +158,17 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
                         WHERE t.project_id = pr.id
                           AND t.type = 'technology'
                           AND t.user_id = $1
+                    ),
+                    -- Project Tags (Tags only)
+                    'tags', (
+                        SELECT COALESCE(
+                            to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb
+                        )
+                        FROM tags t,
+                             LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
+                        WHERE t.project_id = pr.id
+                          AND t.type = 'tag'
+                          AND t.user_id = $1
                     )
                 )
                 ORDER BY pr.sorting_order ASC, pr.created_at DESC
@@ -166,7 +177,6 @@ export async function getProjectsBoardData(userId: number): Promise<ProjectsBoar
             LEFT JOIN categories c ON pr.category_id = c.id
             LEFT JOIN status s ON pr.status_id = s.id
             WHERE pr.user_id = $1
-              AND pr.is_public = TRUE
               AND pr.hide_on_website = FALSE
               AND pr.deleted_at IS NULL
         ),
@@ -334,6 +344,7 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
             p.name,
             p.designation,
             p.bio,
+            p.street,
             p.city,
             p.province,
             p.country,
@@ -419,7 +430,6 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
                     'description', pr.description,
                     'start_date', pr.start_date,
                     'end_date', pr.end_date,
-                    'is_public', pr.is_public,
                     'hide_on_website', pr.hide_on_website,
                     'sorting_order', pr.sorting_order,
                     'created_at', pr.created_at,
@@ -480,6 +490,17 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
                         WHERE t.project_id = pr.id
                           AND t.type = 'technology'
                           AND t.user_id = $1
+                    ),
+                    -- Project Tags (Tags only)
+                    'tags', (
+                        SELECT COALESCE(
+                            to_jsonb(array_agg(DISTINCT value)), '[]'::jsonb
+                        )
+                        FROM tags t,
+                             LATERAL jsonb_array_elements_text(t.name::jsonb) AS value
+                        WHERE t.project_id = pr.id
+                          AND t.type = 'tag'
+                          AND t.user_id = $1
                     )
                 )
                 ORDER BY pr.sorting_order ASC, pr.created_at DESC
@@ -488,7 +509,6 @@ export async function getPublicWebsiteData(userId: number): Promise<ProjectsBoar
             LEFT JOIN categories c ON pr.category_id = c.id
             LEFT JOIN status s ON pr.status_id = s.id
             WHERE pr.user_id = $1
-              AND pr.is_public = TRUE
               AND pr.hide_on_website = FALSE
               AND pr.deleted_at IS NULL
         ),

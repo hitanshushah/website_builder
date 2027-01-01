@@ -27,8 +27,19 @@
           <UIcon name="i-heroicons-home" class="w-4 h-4 mr-2" />
           Dashboard
         </UButton>
-        
-        <UButton 
+
+        <UButton
+          to="/projects"
+          :variant="currentRoute === '/projects' ? 'solid' : 'ghost'"
+          :color="currentRoute === '/projects' ? 'neutral' : 'gray'"
+          class="px-4 py-2 rounded-lg cursor-pointer"
+          :class="currentRoute === '/projects' ? 'text-white dark:text-black' : 'text-gray-700 dark:text-gray-300'"
+          icon="i-heroicons-squares-2x2"
+        >
+          Projects
+        </UButton>
+
+        <UButton
           :variant="currentRoute === '/settings' ? 'solid' : 'ghost'"
           :color="currentRoute === '/settings' ? 'neutral' : 'gray'"
           class="px-4 py-2 rounded-lg cursor-pointer"
@@ -95,6 +106,13 @@
         </UDropdownMenu>
       </div>
     </div>
+
+    <FormsProfileForm
+      v-if="showProfileForm"
+      :profile="templateData?.userProfile || null"
+      @updated="handleProfileUpdated"
+      @close="showProfileForm = false"
+    />
   </nav>
 </template>
 
@@ -107,7 +125,17 @@ const route = useRoute()
 const currentRoute = computed(() => route.path)
 
 const userStore = useUserStore()
-const { data: templateData } = useFetchTemplateData(userStore.user?.id)
+const { data: templateData, refetch: refetchTemplateData } = useFetchTemplateData(userStore.user?.id)
+
+// Edit Profile from the avatar menu (board behaviour). The dashboard loads its own
+// copy of the profile, so bump a shared counter it watches to refetch.
+const showProfileForm = ref(false)
+const profileVersion = useState('profile-version', () => 0)
+const handleProfileUpdated = async () => {
+  showProfileForm.value = false
+  profileVersion.value++
+  await refetchTemplateData()
+}
 
 const config = useRuntimeConfig()
 const logoutUrl = config.public.authentikLogoutUrl || '/logout'
@@ -132,6 +160,13 @@ onMounted(() => {
   }
 })
 
+const editProfileItem = { label: 'Edit Profile', icon: 'i-heroicons-user-circle', onSelect: () => { showProfileForm.value = true } }
+const accountHeader = computed(() => [{
+  type: 'label',
+  label: templateData.value?.userProfile?.name || userStore.user?.username || 'User',
+  description: userStore.user?.email || '',
+}])
+
 // Dropdown items - conditional based on screen size
 const dropdownItems = computed(() => {
   const isMobile = windowWidth.value < 1024
@@ -141,6 +176,7 @@ const dropdownItems = computed(() => {
     const items = [
       [
         { label: 'Dashboard', icon: 'i-heroicons-home', to: '/' },
+        { label: 'Projects', icon: 'i-heroicons-squares-2x2', to: '/projects' },
         { label: 'Template Settings', icon: 'i-heroicons-cog-6-tooth', to: '/settings' },
         { label: 'Domain Settings', icon: 'i-heroicons-globe-alt', to: '/website' },
         { label: 'Pricing Plans', icon: 'i-heroicons-credit-card', to: '/pricing' }
@@ -152,15 +188,18 @@ const dropdownItems = computed(() => {
       items[0].push({ label: 'Admin Panel', icon: 'i-heroicons-shield-check', to: '/admin' })
     }
     
+    items.unshift(accountHeader.value)
     items.push([
+      editProfileItem,
       { label: 'Logout', icon: 'i-lucide-log-out', to: logoutUrl }
     ])
     
     return items
   } else {
-    // On desktop, only show logout
     return [
+      accountHeader.value,
       [
+        editProfileItem,
         { label: 'Logout', icon: 'i-lucide-log-out', to: logoutUrl }
       ]
     ]

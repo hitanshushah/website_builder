@@ -16,10 +16,8 @@
         :icon="section.icon"
         :icon-color="section.iconColor"
         :is-open="openSections[section.id]"
-        :show-info="section.id === 'projects' || section.id === 'user-info'"
         @toggle="toggleAccordion(section.id)"
         @add="addItem(section.id)"
-        @info="showInfoModal(section.id)"
       >
         <!-- Slot content for each section -->
         <template v-if="section.id === 'user-info'">
@@ -27,7 +25,7 @@
             <USkeleton class="h-24 w-full rounded-lg" />
           </div>
           <div v-else-if="projectsBoardData?.userProfile">
-            <SectionsUserInfo :user-profile="projectsBoardData.userProfile" />
+            <SectionsUserInfo :user-profile="projectsBoardData.userProfile" @updated="handleUserInfoUpdated" />
           </div>
           <div v-else>
             <p class="text-sm text-gray-600 dark:text-gray-400">No user profile data available</p>
@@ -67,7 +65,12 @@
             <SectionsProjects :projects="projectsBoardData.projects" @visibilityToggled="handleProjectVisibilityToggled" />
           </div>
           <div v-else>
-            <p class="text-sm text-gray-600 dark:text-gray-400">Add your project - <a href="https://admin.projectsboard.live" target="_blank" class="text-blue-500">Projects Board</a></p>
+            <div class="flex flex-col items-start gap-2">
+              <p class="text-sm text-gray-600 dark:text-gray-400">Add your project</p>
+              <UButton size="xs" color="primary" variant="subtle" icon="i-heroicons-squares-2x2" class="cursor-pointer" @click="navigateTo('/projects')">
+                Go to Projects
+              </UButton>
+            </div>
           </div>
         </template>
         <template v-else-if="section.id === 'education'">
@@ -176,16 +179,11 @@
   @close="closeContactDetailsEditFormFromAdd" 
 />
 
-  <!-- ProjectsBoardModal -->
-<ModalsProjectsBoardModal v-if="showProjectsBoardModal" :section="projectsBoardSection" @close="closeProjectsBoardModal" />
-
-  <!-- ProjectsBoardInfoModal -->
-<ModalsProjectsBoardInfoModal v-if="showProjectsBoardInfoModal" :section="projectsBoardInfoSection" @close="closeProjectsBoardInfoModal" />
 
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useUserStore } from '../../stores/user'
 
 // Define sections data
@@ -306,8 +304,9 @@ const addItem = (section) => {
       showContactDetailsForm.value = true
     }
   } else if (section === 'projects' || section === 'user-info' || section === 'technologies') {
-    projectsBoardSection.value = section
-    showProjectsBoardModal.value = true
+    // Projects, user information and technologies are all managed on the
+    // projects dashboard now (the old external projects board is gone).
+    navigateTo('/projects')
   }
 }
 const closeEducationForm = () => {
@@ -516,17 +515,30 @@ const handleContactDetailsVisibilityToggled = (updatedProfile) => {
   }
 }
 
-const closeProjectsBoardModal = () => {
-  showProjectsBoardModal.value = false
-}
+// Refresh from the server instead of assigning the emitted object: newly
+// uploaded documents carry no `id`, so the per-document delete buttons would
+// call DELETE /api/profile/assets?id=undefined until a reload.
+// Profile edited from the navbar avatar menu: reload the dashboard's copy.
+const profileVersion = useState('profile-version', () => 0)
+watch(profileVersion, () => handleUserInfoUpdated())
 
-const showInfoModal = (section) => {
-  projectsBoardInfoSection.value = section
-  showProjectsBoardInfoModal.value = true
-}
+const handleUserInfoUpdated = async () => {
+  try {
+    const userId = userStore.user?.id
+    if (!userId) {
+      throw new Error('User not authenticated')
+    }
 
-const closeProjectsBoardInfoModal = () => {
-  showProjectsBoardInfoModal.value = false
+    const response = await $fetch('/api/projectsboard', {
+      query: { userId }
+    })
+
+    if (projectsBoardData.value) {
+      projectsBoardData.value.userProfile = response.userProfile
+    }
+  } catch (error) {
+    console.error('Error refreshing user profile data:', error)
+  }
 }
 
 // Generic delete handler
@@ -632,10 +644,6 @@ const showCertificationForm = ref(false)
 const showSkillsForm = ref(false)
 const showContactDetailsForm = ref(false)
 const showContactDetailsEditForm = ref(false)
-const showProjectsBoardModal = ref(false)
-const projectsBoardSection = ref('')
-const showProjectsBoardInfoModal = ref(false)
-const projectsBoardInfoSection = ref('')
 
 const fetchProjectsBoardData = async () => {
   try {

@@ -470,12 +470,6 @@ onUnmounted(() => {
                   {{ data.userProfile.website_url.replace(/^https?:\/\//, '') }}
                 </a>
               </div>
-              <div v-if="data?.userProfile.projects_board_url" class="flex items-center gap-3">
-                <i class="fas fa-globe text-xl" :style="{ color: primary }"></i>
-                <a :href="`https://${data.userProfile.projects_board_url}`" target="_blank" class="text-lg hover:underline" :style="{ color: fourth }">
-                  {{ data.userProfile.projects_board_url.replace(/^https?:\/\//, '') }}
-                </a>
-              </div>
             </div>
 
             <!-- Documents Section -->
@@ -720,9 +714,9 @@ onUnmounted(() => {
           <div v-for="project in filteredProjects" :key="project.id" class="rounded-xl shadow-lg overflow-hidden hover:shadow-2xl hover:-translate-y-2 transition-all" :style="{ backgroundColor: background }">
             <div class="p-6">
               <h4 class="text-2xl font-bold mb-2" :style="{ color: fourth }">{{ project.name }}</h4>
-              <p class="text-sm mb-3 opacity-60" :style="{ color: fourth }">{{ project.category }}</p>
-              <p v-if="project.description" class="mb-4 overflow-hidden whitespace-pre-wrap" :style="{ color: fourth, overflowWrap: 'anywhere', hyphens: 'auto' }">{{ project.description }}</p>
-              <div v-if="project.technologies?.length" class="flex flex-wrap gap-2 mb-4">
+              <p v-if="project.settings.showCategory" class="text-sm mb-3 opacity-60" :style="{ color: fourth }">{{ project.category }}</p>
+              <p v-if="project.settings.showDescription && project.description" class="mb-4 overflow-hidden whitespace-pre-wrap" :style="{ color: fourth, overflowWrap: 'anywhere', hyphens: 'auto' }">{{ project.description }}</p>
+              <div v-if="project.settings.showTechnologies && project.technologies?.length" class="flex flex-wrap gap-2 mb-4">
                 <span 
                   v-for="tech in project.technologies.slice(0, 3)"
                   :key="tech"
@@ -740,18 +734,20 @@ onUnmounted(() => {
                 </span>
               </div>
               <div class="flex gap-2 flex-wrap">
-                <a 
-                  v-for="link in project.links"
-                  :key="link.url"
-                  :href="link.url"
-                  target="_blank"
-                  class="px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
-                  :style="{ background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`, color: background }"
-                >
-                  {{ link.title }}
-                </a>
-                <button 
-                  v-if="getProjectImages(project.assets).length > 0"
+                <template v-if="project.settings.showLinks">
+                  <a
+                    v-for="link in project.links"
+                    :key="link.url"
+                    :href="link.url"
+                    target="_blank"
+                    class="px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity"
+                    :style="{ background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`, color: background }"
+                  >
+                    {{ link.title }}
+                  </a>
+                </template>
+                <button
+                  v-if="project.settings.showAssets && getProjectImages(project.assets).length > 0"
                   @click="openProjectModal(project)"
                   class="px-4 py-2 rounded-full text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
                   :style="{ background: `linear-gradient(135deg, ${primary} 0%, ${secondary} 100%)`, color: background }"
@@ -762,12 +758,7 @@ onUnmounted(() => {
             </div>
           </div>
         </div>
-        <div v-if="data?.userProfile.projects_board_url" class="flex justify-center items-center mt-16">
-                <a :href="`https://${data.userProfile.projects_board_url}`" target="_blank" class="text-lg shadow-lg hover:underline px-4 py-2 rounded-lg transition-all duration-300 border-2" :style="{ color: primary, backgroundColor: background, borderColor: primary }">
-                  View all projects
-                </a>
-              </div>
-      </div>      
+      </div>
       <!-- Background Wave Pattern -->
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320" class="absolute bottom-0 w-full">
   <defs>
@@ -1152,10 +1143,6 @@ onUnmounted(() => {
           <div v-if="data?.userProfile.website_url">
             <i class="fas fa-globe mr-2" :style="{ color: background }"></i>
             <a :href="data.userProfile.website_url.startsWith('http') ? data.userProfile.website_url : `https://${data.userProfile.website_url}`" target="_blank" class="hover:underline">{{ data.userProfile.website_url.replace(/^https?:\/\//, '') }}</a>
-          </div>
-          <div v-if="data?.userProfile.projects_board_url">
-            <i class="fas fa-globe mr-2" :style="{ color: background }"></i>
-            <a :href="data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`" target="_blank" class="hover:underline">{{ data.userProfile.projects_board_url.replace(/^https?:\/\//, '') }}</a>
           </div>
         </div>
         <div v-if="data?.userProfile.links?.length" class="flex justify-center gap-6 mb-6">

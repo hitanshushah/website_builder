@@ -27,9 +27,9 @@
                 size="xs"
                 variant="ghost"
                 color="primary"
-                label="Go to Projects Board"
+                label="Edit Profile"
                 class="cursor-pointer"
-                @click="navigateToProjectsBoard"
+                @click="showProfileForm = true"
               />
             </div>
           </div>
@@ -55,17 +55,17 @@
               size="xs"
               variant="ghost"
               color="primary"
-              label="Go to Projects Board"
+              label="Edit Profile"
               class="cursor-pointer"
-              @click="navigateToProjectsBoard"
+              @click="showProfileForm = true"
             />
           </div>
 
           <!-- Location + Email -->
           <div class="flex flex-wrap gap-2 md:gap-6 text-gray-600 dark:text-gray-400 text-sm mb-3">
-            <div v-if="userProfile.city || userProfile.province || userProfile.country" class="flex items-center gap-2">
+            <div v-if="userProfile.street || userProfile.city || userProfile.province || userProfile.country" class="flex items-center gap-2">
               <UIcon name="i-heroicons-map-pin" />
-              <span>{{ [userProfile.city, userProfile.province, userProfile.country].filter(Boolean).join(', ') }}</span>
+              <span>{{ [userProfile.street, userProfile.city, userProfile.province, userProfile.country].filter(Boolean).join(', ') }}</span>
             </div>
             <div v-if="userProfile.email" class="flex items-center gap-2">
               <UIcon name="i-heroicons-envelope" />
@@ -94,60 +94,93 @@
               size="xs"
               variant="ghost"
               color="primary"
-              label="Go to Projects Board"
+              label="Edit Profile"
               class="cursor-pointer"
-              @click="navigateToProjectsBoard"
+              @click="showProfileForm = true"
             />
           </div>
         </div>
       </div>
 
 
-        <!-- Right: Multiple Document Buttons -->
-        <div v-if="userProfile.documents?.length" class="flex flex-wrap gap-2">
+        <!-- Right: Edit action + Multiple Document Buttons -->
+        <div class="flex flex-col items-end gap-3">
           <UButton
-            v-for="doc in userProfile.documents"
-            :key="doc.id"
             size="sm"
-            variant="subtle"
-            color="neutral"
-            icon="i-heroicons-document-text"
-            @click="downloadDocument(doc.url, doc.display_name)"
-            class="cursor-pointer"
-          >
-            {{ doc.display_name }}
-          </UButton>
-        </div>
-        <div v-else class="flex flex-col items-center gap-2 text-center">
-          <UIcon name="i-heroicons-document-text" class="text-2xl text-gray-400" />
-          <p class="text-xs text-gray-500 dark:text-gray-400">Add your resume</p>
-          <UButton
-            size="xs"
-            variant="ghost"
             color="primary"
-            label="Go to Projects Board"
+            variant="subtle"
+            icon="i-heroicons-pencil-square"
             class="cursor-pointer"
-            @click="navigateToProjectsBoard"
-          />
+            @click="showProfileForm = true"
+          >
+            Edit Profile
+          </UButton>
+
+          <div v-if="userProfile.documents?.length" class="flex flex-wrap gap-2 justify-end">
+            <div v-for="doc in userProfile.documents" :key="doc.id" class="flex items-center gap-1">
+              <UButton
+                size="sm"
+                variant="subtle"
+                color="neutral"
+                icon="i-heroicons-document-text"
+                @click="downloadDocument(doc.url, doc.display_name)"
+                class="cursor-pointer"
+              >
+                {{ doc.display_name }}
+              </UButton>
+              <UButton
+                icon="i-heroicons-x-mark"
+                size="xs"
+                variant="ghost"
+                color="error"
+                class="cursor-pointer"
+                :disabled="deletingDocumentId === doc.id"
+                @click="deleteDocument(doc)"
+              />
+            </div>
+          </div>
+          <div v-else class="flex flex-col items-center gap-2 text-center">
+            <UIcon name="i-heroicons-document-text" class="text-2xl text-gray-400" />
+            <p class="text-xs text-gray-500 dark:text-gray-400">Add your resume</p>
+            <UButton
+              size="xs"
+              variant="ghost"
+              color="primary"
+              label="Edit Profile"
+              class="cursor-pointer"
+              @click="showProfileForm = true"
+            />
+          </div>
         </div>
       </div>
     </UCard>
+
+    <FormsProfileForm
+      v-if="showProfileForm"
+      :profile="userProfile"
+      @updated="handleProfileUpdated"
+      @close="showProfileForm = false"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { UserProfile } from '@/types'
+import { computed, ref } from 'vue'
+import type { ProjectAsset, UserProfile } from '@/types'
 
 const props = defineProps<{
   userProfile: UserProfile | null
 }>()
 
-const userProfile = props.userProfile
+const emit = defineEmits<{
+  (e: 'updated', profile: UserProfile): void
+}>()
 
-// Compute initials if no photo
-const initials = userProfile?.name
-  ? userProfile.name.split(' ').map((n) => n[0]).join('').toUpperCase()
-  : userProfile?.username?.charAt(0).toUpperCase() || 'U'
+const toast = useToast()
+
+const userProfile = computed(() => props.userProfile)
+const showProfileForm = ref(false)
+const deletingDocumentId = ref<number | null>(null)
 
 const openLink = (url: string) => {
   window.open(url, '_blank')
@@ -163,7 +196,26 @@ const downloadDocument = (url: string, filename: string) => {
   document.body.removeChild(link)
 }
 
-const navigateToProjectsBoard = () => {
-  window.open('https://admin.projectsboard.live', '_blank')
+const deleteDocument = async (document: ProjectAsset) => {
+  deletingDocumentId.value = document.id
+  try {
+    await $fetch('/api/profile/assets', { method: 'DELETE', query: { id: document.id } })
+    toast.add({ title: 'Document removed', color: 'success' })
+    if (props.userProfile) {
+      emit('updated', {
+        ...props.userProfile,
+        documents: (props.userProfile.documents || []).filter((doc) => doc.id !== document.id),
+      })
+    }
+  } catch (err: any) {
+    toast.add({ title: 'Failed to remove document', description: err.data?.statusMessage || err.message, color: 'error' })
+  } finally {
+    deletingDocumentId.value = null
+  }
+}
+
+const handleProfileUpdated = (updated: UserProfile) => {
+  showProfileForm.value = false
+  emit('updated', updated)
 }
 </script>

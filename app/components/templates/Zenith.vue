@@ -335,11 +335,6 @@ const colorVars = computed(() => ({
                 <div><i class="fas fa-globe mr-2!"></i><a :href="data.userProfile.website_url.startsWith('http') ? data.userProfile.website_url : `https://${data.userProfile.website_url}`" target="_blank" class="hover:underline!">{{ data.userProfile.website_url.replace(/^https?:\/\//, '') }}</a></div>
               </div>
             </div>
-            <div v-if="data.userProfile.projects_board_url">
-              <div class="info">
-                <div><i class="fas fa-globe mr-2!"></i><a :href="data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`" target="_blank" class="hover:underline!">{{ data.userProfile.projects_board_url.replace(/^https?:\/\//, '') }}</a></div>
-              </div>
-            </div>
             <div v-if="data.userProfile.links?.length" class="flex flex-wrap gap-4 flex-row">
               <div v-for="link in data.userProfile.links" :key="link.url">
                 <div><i class="fa fa-share-square mr-2!"></i><a :href="link.url" target="_blank" class="hover:underline!">{{ link.title }}</a></div>
@@ -363,8 +358,8 @@ const colorVars = computed(() => ({
               class="card"
             >
               <div class="box">
-                <div 
-                  v-if="getProjectImages(project.assets).length"
+                <div
+                  v-if="project.settings.showAssets && getProjectImages(project.assets).length"
                   class="project-img-wrapper"
                 >
                   <div 
@@ -389,16 +384,16 @@ const colorVars = computed(() => ({
                 </div>
                 
                 <div class="project-meta">
-                  <p v-if="project.category" class="project-category">{{ project.category }}</p>
-                  <p v-if="project.start_date || project.end_date" class="project-date">
+                  <p v-if="project.settings.showCategory && project.category" class="project-category">{{ project.category }}</p>
+                  <p v-if="project.settings.showDates && (project.start_date || project.end_date)" class="project-date">
                     {{ formatDateRange(project.start_date, project.end_date) }}
                   </p>
                 </div>
                 
                 <div class="text">{{ project.name }}</div>
-                <p v-if="project.description" class="project-desc break-words overflow-wrap-anywhere whitespace-pre-line!">{{ project.description }}</p>
-                
-                <div v-if="project.technologies?.length" class="project-technologies">
+                <p v-if="project.settings.showDescription && project.description" class="project-desc break-words overflow-wrap-anywhere whitespace-pre-line!">{{ project.description }}</p>
+
+                <div v-if="project.settings.showTechnologies && project.technologies?.length" class="project-technologies">
                   <span 
                     v-for="tech in project.technologies.slice(0, 6)" 
                     :key="tech"
@@ -408,7 +403,7 @@ const colorVars = computed(() => ({
                   </span>
                 </div>
                 
-                <div v-if="project.links?.length" class="project-links">
+                <div v-if="project.settings.showLinks && project.links?.length" class="project-links">
                   <a 
                     v-for="link in project.links" 
                     :key="link.url"
@@ -421,11 +416,6 @@ const colorVars = computed(() => ({
                 </div>
               </div>
             </div>
-          </div>
-          <div v-if="data?.userProfile.projects_board_url" class="flex justify-center items-center mt-16!">
-            <a :href="`https://${data.userProfile.projects_board_url}`" target="_blank" class="text-lg shadow-lg hover:underline! break-all px-4! py-2! rounded-lg transition-all duration-300" :style="{ color: primary, backgroundColor: background }">
-              View all projects
-            </a>
           </div>
         </div>
       </div>
@@ -629,13 +619,6 @@ const colorVars = computed(() => ({
                 <div class="info">
                   <div class="head">Website</div>
                   <div class="sub-title cursor-pointer hover:underline!"><a :href="data.userProfile.website_url.startsWith('http') ? data.userProfile.website_url : `https://${data.userProfile.website_url}`" target="_blank">{{ data.userProfile.website_url.replace(/^https?:\/\//, '') }}</a></div>
-                </div>
-              </div>
-              <div v-if="data.userProfile.projects_board_url" class="row">
-                <i class="fas fa-globe"></i>
-                <div class="info">
-                  <div class="head">Projects Board</div>
-                  <div class="sub-title cursor-pointer hover:underline!"><a :href="data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`" target="_blank">{{ data.userProfile.projects_board_url.replace(/^https?:\/\//, '') }}</a></div>
                 </div>
               </div>
               <div v-if="data.userProfile.links?.length" class="row">

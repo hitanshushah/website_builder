@@ -348,12 +348,8 @@ onUnmounted(() => {
                     <a :href="`tel:${data.userProfile.phone_number}`" class="ml-1 text-[var(--color-fourth)] hover:underline">{{ data.userProfile.phone_number }}</a>
                   </p>
                   <p v-if="data.userProfile.website_url" class="text-lg">
-                    <strong>Website:</strong> 
+                    <strong>Website:</strong>
                     <a :href="data.userProfile.website_url.startsWith('http') ? data.userProfile.website_url : `https://${data.userProfile.website_url}`" target="_blank" class="ml-1 text-[var(--color-fourth)] hover:underline">{{ data.userProfile.website_url.replace(/^https?:\/\//, '') }}</a>
-                  </p>
-                  <p v-if="data.userProfile.projects_board_url" class="text-lg">
-                    <strong>Projects Board:</strong> 
-                    <a :href="data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`" target="_blank" class="ml-1 text-[var(--color-fourth)] hover:underline">{{ data.userProfile.projects_board_url.replace(/^https?:\/\//, '') }}</a>
                   </p>
                 </div>
               </div>
@@ -560,7 +556,7 @@ onUnmounted(() => {
         <div class="pt-0">
           <div class="flex flex-wrap gap-8 justify-evenly">
             <div v-for="project in filteredProjects" :key="project.id" class="rounded-lg overflow-hidden shadow-lg hover:shadow-2xl transition w-md bg-[var(--color-background)]">
-              <div v-if="getProjectImages(project.assets).length" class="relative h-64 bg-[var(--color-background)] cursor-pointer" @click="openProjectModal(project)">
+              <div v-if="project.settings.showAssets && getProjectImages(project.assets).length" class="relative h-64 bg-[var(--color-background)] cursor-pointer" @click="openProjectModal(project)">
                 <img 
                   :src="getProjectImages(project.assets)[0]?.url" 
                   :alt="project.name" 
@@ -571,7 +567,7 @@ onUnmounted(() => {
                 </div>
               </div>
               <div class="p-6 pt-0">
-                <div v-if="getProjectImages(project.assets).length" class="mb-4">
+                <div v-if="project.settings.showAssets && getProjectImages(project.assets).length" class="mb-4">
                   <button 
                     @click="openProjectModal(project)"
                     class="text-[var(--color-fourth)] hover:underline underline font-medium cursor-pointer"
@@ -579,12 +575,12 @@ onUnmounted(() => {
                     See more
                   </button>
                 </div>
-                <div v-if="project.category" class="mb-2">
+                <div v-if="project.settings.showCategory && project.category" class="mb-2">
                   <span class="inline-block px-3 py- border-4 border-[var(--color-primary)] bg-[var(--color-background)] text-[var(--color-fourth)] text-sm font-semibold rounded-full">{{ project.category }}</span>
                 </div>
                 <h3 class="text-2xl font-bold text-[var(--color-fourth)] mb-2">{{ project.name }}</h3>
-                <p v-if="project.description" class="text-[var(--color-fourth)] mb-4 whitespace-pre-wrap">{{ project.description }}</p>
-                <div v-if="project.technologies?.length" class="mb-4">
+                <p v-if="project.settings.showDescription && project.description" class="text-[var(--color-fourth)] mb-4 whitespace-pre-wrap">{{ project.description }}</p>
+                <div v-if="project.settings.showTechnologies && project.technologies?.length" class="mb-4">
                   <p class="text-sm text-[var(--color-fourth)] mb-2"><strong>Technologies:</strong></p>
                   <div class="flex flex-wrap gap-2">
                     <span v-for="tech in project.technologies" :key="tech" class="px-2 py-1 bg-[var(--color-primary)] text-[var(--color-background)] text-xs rounded">
@@ -592,8 +588,8 @@ onUnmounted(() => {
                     </span>
                   </div>
                 </div>
-                <p class="text-sm text-[var(--color-fourth)] mb-4">{{ formatDateRange(project.start_date, project.end_date) }}</p>
-                <div v-if="project.links?.length" class="flex flex-wrap gap-4 justify-center mt-8">
+                <p v-if="project.settings.showDates" class="text-sm text-[var(--color-fourth)] mb-4">{{ formatDateRange(project.start_date, project.end_date) }}</p>
+                <div v-if="project.settings.showLinks && project.links?.length" class="flex flex-wrap gap-4 justify-center mt-8">
                   <a 
                     v-for="link in project.links" 
                     :key="link.url"
@@ -607,9 +603,6 @@ onUnmounted(() => {
               </div>
             </div>
           </div>
-          <div v-if="data.userProfile.projects_board_url" class="mt-16 justify-center text-center">
-              <a :href="data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`" target="_blank" class="text-sm text-[var(--color-fourth)] px-4 py-2 rounded-lg border-4 border-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-[var(--color-background)] transition-all duration-300">View all projects</a>
-            </div>
         </div>
       </div>
     </section>
@@ -863,16 +856,6 @@ onUnmounted(() => {
                   size="xs"
                   :label="data.userProfile.website_url.replace(/^https?:\/\//, '')"
                   @click="openLink(data.userProfile.website_url.startsWith('http') ? data.userProfile.website_url : `https://${data.userProfile.website_url}`)"
-                  color="neutral"
-                  icon="i-heroicons-arrow-top-right-on-square-16-solid"
-                  class="flex items-center gap-1 cursor-pointer"
-                />
-                <UButton
-                  v-if="data.userProfile.projects_board_url"
-                  variant="subtle"
-                  size="xs"
-                  :label="data.userProfile.projects_board_url.replace(/^https?:\/\//, '')"
-                  @click="openLink(data.userProfile.projects_board_url.startsWith('http') ? data.userProfile.projects_board_url : `https://${data.userProfile.projects_board_url}`)"
                   color="neutral"
                   icon="i-heroicons-arrow-top-right-on-square-16-solid"
                   class="flex items-center gap-1 cursor-pointer"

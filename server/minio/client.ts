@@ -81,4 +81,14 @@ export const getPublicUrl = (bucketName: string, objectName: string) => {
   return `${minioConfig.publicUrl}/${bucketName}/${objectName}`
 }
 
+// Delete file from MinIO
+export const deleteFile = async (bucketName: string, objectName: string) => {
+  try {
+    await minioClient.removeObject(bucketName, objectName)
+  } catch (error) {
+    console.error('Error deleting file from MinIO:', error)
+    throw error
+  }
+}
+
 export { minioConfig }

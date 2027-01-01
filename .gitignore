@@ -5,6 +5,7 @@
 .nitro
 .cache
 dist
+coverage
 
 # Node dependencies
 node_modules
@@ -22,3 +23,6 @@ logs
 .env
 .env.*
 !.env.example
+
+# Deploy state on the server (scripts/deploy.sh): lock, history, DB backups
+.deploy/
