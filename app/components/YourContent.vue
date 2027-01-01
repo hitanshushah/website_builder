@@ -183,7 +183,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useUserStore } from '../../stores/user'
 
 // Define sections data
@@ -518,6 +518,10 @@ const handleContactDetailsVisibilityToggled = (updatedProfile) => {
 // Refresh from the server instead of assigning the emitted object: newly
 // uploaded documents carry no `id`, so the per-document delete buttons would
 // call DELETE /api/profile/assets?id=undefined until a reload.
+// Profile edited from the navbar avatar menu: reload the dashboard's copy.
+const profileVersion = useState('profile-version', () => 0)
+watch(profileVersion, () => handleUserInfoUpdated())
+
 const handleUserInfoUpdated = async () => {
   try {
     const userId = userStore.user?.id

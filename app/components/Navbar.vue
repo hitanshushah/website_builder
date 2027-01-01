@@ -106,6 +106,13 @@
         </UDropdownMenu>
       </div>
     </div>
+
+    <FormsProfileForm
+      v-if="showProfileForm"
+      :profile="templateData?.userProfile || null"
+      @updated="handleProfileUpdated"
+      @close="showProfileForm = false"
+    />
   </nav>
 </template>
 
@@ -118,7 +125,17 @@ const route = useRoute()
 const currentRoute = computed(() => route.path)
 
 const userStore = useUserStore()
-const { data: templateData } = useFetchTemplateData(userStore.user?.id)
+const { data: templateData, refetch: refetchTemplateData } = useFetchTemplateData(userStore.user?.id)
+
+// Edit Profile from the avatar menu (board behaviour). The dashboard loads its own
+// copy of the profile, so bump a shared counter it watches to refetch.
+const showProfileForm = ref(false)
+const profileVersion = useState('profile-version', () => 0)
+const handleProfileUpdated = async () => {
+  showProfileForm.value = false
+  profileVersion.value++
+  await refetchTemplateData()
+}
 
 const config = useRuntimeConfig()
 const logoutUrl = config.public.authentikLogoutUrl || '/logout'
@@ -143,6 +160,13 @@ onMounted(() => {
   }
 })
 
+const editProfileItem = { label: 'Edit Profile', icon: 'i-heroicons-user-circle', onSelect: () => { showProfileForm.value = true } }
+const accountHeader = computed(() => [{
+  type: 'label',
+  label: templateData.value?.userProfile?.name || userStore.user?.username || 'User',
+  description: userStore.user?.email || '',
+}])
+
 // Dropdown items - conditional based on screen size
 const dropdownItems = computed(() => {
   const isMobile = windowWidth.value < 1024
@@ -164,15 +188,18 @@ const dropdownItems = computed(() => {
       items[0].push({ label: 'Admin Panel', icon: 'i-heroicons-shield-check', to: '/admin' })
     }
     
+    items.unshift(accountHeader.value)
     items.push([
+      editProfileItem,
       { label: 'Logout', icon: 'i-lucide-log-out', to: logoutUrl }
     ])
     
     return items
   } else {
-    // On desktop, only show logout
     return [
+      accountHeader.value,
       [
+        editProfileItem,
         { label: 'Logout', icon: 'i-lucide-log-out', to: logoutUrl }
       ]
     ]
